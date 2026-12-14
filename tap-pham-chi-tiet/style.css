@@ -1,7 +1,8 @@
 /* ================= CHI TIẾT TẬP PHẨM ================= */
 .col-hero { min-height: clamp(300px, 34vw, 440px); background-position: 70% center; }
 .col-hero .eyebrow { font-family: var(--serif); font-size: 1rem; letter-spacing: .3em; }
-.col-hero h1 { line-height: 1.05; }
+.col-hero .page-hero-text { display: flex; flex-direction: column; align-items: center; max-width: 640px; padding: 40px 0; }
+.col-hero h1 { line-height: 1.1; font-size: clamp(2.4rem, 4.4vw, 3.8rem); text-wrap: balance; }
 
 .meaning { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; background: linear-gradient(90deg, #F3E4D2, var(--blush)); }
 .meaning-media { position: relative; min-height: 360px; overflow: hidden; }
