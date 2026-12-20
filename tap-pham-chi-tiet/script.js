@@ -9,10 +9,10 @@
   if (!id) return notFound();
   const { data: c } = await sb.from('collections').select('*').eq('id', id).maybeSingle();
   if (!c) return notFound();
-  document.title = `${c.name} | Nếp Cài`;
+  document.title = `${tr(c, 'name')} | Nếp Cài`;
 
   const { data: prods } = await sb.from('products')
-    .select('id, sku, name, image_path, price, stock, tagline, description, created_at')
+    .select('id, sku, name, image_path, price, stock, tagline, description, created_at, translations')
     .eq('collection_id', id).order('created_at');
   const img = imageUrl(c.image_path);
 
@@ -22,21 +22,21 @@
         <div class="page-hero-text">
           <span class="ornament" data-lotus><i></i><i></i></span>
           <p class="eyebrow">BỘ SƯU TẬP</p>
-          <h1>${escapeHtml(c.name).replace(/,\s*/, ',<br>')}</h1>
-          ${c.tagline ? `<p>${escapeHtml(c.tagline)}</p>` : ''}
+          <h1>${escapeHtml(tr(c, 'name')).replace(/,\s*/, ',<br>')}</h1>
+          ${tr(c, 'tagline') ? `<p>${escapeHtml(tr(c, 'tagline'))}</p>` : ''}
         </div>
       </div>
     </section>
     <div class="container"><nav class="crumbs" aria-label="Đường dẫn">
-      <a href="/">Trang chủ</a>${icon('chevron')}<a href="/tap-pham/">Tập phẩm</a>${icon('chevron')}<span>${escapeHtml(c.name)}</span>
+      <a href="/">Trang chủ</a>${icon('chevron')}<a href="/tap-pham/">Tập phẩm</a>${icon('chevron')}<span>${escapeHtml(tr(c, 'name'))}</span>
     </nav></div>
 
     <section class="meaning">
-      <div class="meaning-media reveal"><img class="reveal-img" src="${img}" alt="${escapeHtml(c.name)}"></div>
+      <div class="meaning-media reveal"><img class="reveal-img" src="${img}" alt="${escapeHtml(tr(c, 'name'))}"></div>
       <div class="meaning-text reveal" style="--d:1">
         <div class="title-lotus" data-lotus><h2>Ý nghĩa bộ sưu tập</h2></div>
-        <div class="prose">${richText(c.description || c.tagline || '')}</div>
-        ${c.quote ? `<p class="quote">${escapeHtml(c.quote)}</p>` : ''}
+        <div class="prose">${richText(tr(c, 'description') || tr(c, 'tagline') || '')}</div>
+        ${tr(c, 'quote') ? `<p class="quote">${escapeHtml(tr(c, 'quote'))}</p>` : ''}
       </div>
     </section>
 
@@ -51,7 +51,7 @@
       <div class="container">
         <div class="cta-box reveal">
           <span class="ornament" data-lotus><i></i><i></i></span>
-          <p class="q">“${escapeHtml(c.name)}”</p>
+          <p class="q">“${escapeHtml(tr(c, 'name'))}”</p>
           <p>Gửi trọn nét Việt trong từng khoảnh khắc của Nương.</p>
           <a class="btn" href="/tram-cai/?collection=${encodeURIComponent(c.id)}">Khám phá ngay</a>
         </div>
@@ -65,13 +65,13 @@
   } else {
     items.innerHTML = prods.map((p, i) => {
       const out = p.stock <= 0;
-      const desc = p.description ? p.description.split(/\n{2,}/)[0] : '';
+      const desc = tr(p, 'description') ? tr(p, 'description').split(/\n{2,}/)[0] : '';
       return `
         <article class="item reveal" style="--d:${i % 2}">
-          <a class="item-media" href="${productHref(p.id)}"><img src="${imageUrl(p.image_path)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></a>
+          <a class="item-media" href="${productHref(p.id)}"><img src="${imageUrl(p.image_path)}" alt="${escapeHtml(tr(p, 'name'))}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></a>
           <div>
-            <h3><a href="${productHref(p.id)}">${escapeHtml(p.name)}</a></h3>
-            ${p.tagline ? `<p class="tag">${escapeHtml(p.tagline)}</p>` : ''}
+            <h3><a href="${productHref(p.id)}">${escapeHtml(tr(p, 'name'))}</a></h3>
+            ${tr(p, 'tagline') ? `<p class="tag">${escapeHtml(tr(p, 'tagline'))}</p>` : ''}
             <p class="price">${formatVND(p.price)}</p>
             ${desc ? `<p class="desc">${escapeHtml(desc)}</p>` : ''}
             <div class="acts">

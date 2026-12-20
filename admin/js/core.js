@@ -197,6 +197,19 @@ async function refreshBadges() {
 
 /* Danh sách bộ sưu tập dùng chung cho nhiều mục */
 let collections = [];
+/* ---- Bản tiếng Anh (cột translations = {"en": {...}}) ---- */
+function fillEn(form, row) {
+  const en = row?.translations?.en || {};
+  form.querySelectorAll('[data-en]').forEach(el => { el.value = en[el.dataset.en] || ''; });
+  const d = form.querySelector('.en-block'); if (d) d.open = false;
+}
+function readEn(form, row) {
+  const out = { ...(row?.translations || {}) }, en = {};
+  form.querySelectorAll('[data-en]').forEach(el => { const v = el.value.trim(); if (v) en[el.dataset.en] = v; });
+  if (Object.keys(en).length) out.en = en; else delete out.en;
+  return out;
+}
+
 async function loadCollectionList() {
   const { data } = await sb.from('collections').select('*').order('sort_order').order('created_at');
   collections = data || [];

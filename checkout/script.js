@@ -30,7 +30,7 @@ async function loadLines(bn) {
   const wanted = mode === 'buy' ? [{ id: bn.id, qty: Math.max(1, Number(bn.qty) || 1) }] : Cart.get();
   if (!wanted.length) { lines = []; return; }
   const { data, error } = await sb.from('products')
-    .select('id, sku, name, image_path, price, stock')
+    .select('id, sku, name, image_path, price, stock, translations')
     .in('id', wanted.map(w => w.id));
   if (error) { showMsg(viError(error)); return; }
   const byId = Object.fromEntries((data || []).map(p => [p.id, p]));
@@ -69,7 +69,7 @@ function renderSummary() {
           ${mode === 'cart' ? `<span class="s-qty-badge">${qty}</span>` : ''}
         </div>
         <div>
-          <div class="s-name">${escapeHtml(p.name)}</div>
+          <div class="s-name">${escapeHtml(tr(p, 'name'))}</div>
           <div class="s-unit">${formatVND(p.price)}</div>
           ${qtyCtrl}
           ${warn ? `<div class="s-warn">${warn}</div>` : ''}

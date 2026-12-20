@@ -44,7 +44,7 @@ function formatVND(n) {
   return new Intl.NumberFormat('vi-VN').format(Number(n) || 0) + '₫';
 }
 function formatDate(d) {
-  return new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return new Date(d).toLocaleDateString(typeof LANG !== 'undefined' && LANG === 'en' ? 'en-GB' : 'vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 function imageUrl(path) {
   if (!path) return PLACEHOLDER_IMG;
@@ -241,6 +241,9 @@ const Layout = {
           </a>
           <nav class="main-nav nav-right" aria-label="Menu phụ">${right.map(link).join('')}</nav>
           <div class="header-actions">
+            <div class="lang-switch" id="langSwitch" role="group" aria-label="Ngôn ngữ" data-no-i18n>
+              ${Object.keys(LANGS).map(c => `<button type="button" data-lang="${c}" aria-pressed="${c === LANG}" title="${LANGS[c]}" lang="${c}">${c.toUpperCase()}</button>`).join('')}
+            </div>
             <button class="icon-btn" type="button" id="searchToggle" aria-label="Tìm kiếm" aria-expanded="false">${icon('search')}</button>
             <div id="accountSlot"></div>
             <a class="icon-btn" href="/cart/" aria-label="Giỏ hàng" title="Giỏ hàng">
@@ -268,6 +271,9 @@ const Layout = {
     };
     toggle.addEventListener('click', () => { setSearch(false); setNav(!header.classList.contains('nav-open')); });
     header.querySelectorAll('.mobile-nav a, .main-nav a').forEach(a => a.addEventListener('click', () => setNav(false)));
+    document.getElementById('langSwitch').addEventListener('click', e => {
+      const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang);
+    });
 
     // ---- Tìm kiếm ----
     const panel = document.getElementById('searchPanel');
@@ -293,10 +299,10 @@ const Layout = {
         if (q === last) return; last = q;
         if (q.length < 2) { results.innerHTML = ''; return; }
         const safe = q.replace(/[%_,()]/g, ' ');
-        const { data } = await sb.from('products').select('id, name, price, image_path').or(`name.ilike.%${safe}%,sku.ilike.%${safe}%`).limit(5);
+        const { data } = await sb.from('products').select('id, name, price, image_path, translations').or(`name.ilike.%${safe}%,sku.ilike.%${safe}%`).limit(5);
         if (input.value.trim() !== q) return;
         results.innerHTML = (data && data.length)
-          ? data.map(p => `<a class="search-hit" href="${productHref(p.id)}"><img src="${imageUrl(p.image_path)}" alt=""><span>${escapeHtml(p.name)}</span><em>${formatVND(p.price)}</em></a>`).join('')
+          ? data.map(p => `<a class="search-hit" href="${productHref(p.id)}"><img src="${imageUrl(p.image_path)}" alt=""><span>${escapeHtml(tr(p, 'name'))}</span><em>${formatVND(p.price)}</em></a>`).join('')
             + `<a class="search-all link-line" href="/tram-cai/?q=${encodeURIComponent(q)}">Xem tất cả kết quả</a>`
           : `<p class="search-empty">Không tìm thấy sản phẩm cho “${escapeHtml(q)}”.</p>`;
       }, 220);
@@ -484,13 +490,13 @@ function productCardHTML(p, i = 0) {
   return `
     <article class="product-card reveal" style="--d:${i % 4}">
       <div class="product-media">
-        <a href="${href}" aria-label="${escapeHtml(p.name)}">
-          <img src="${imageUrl(p.image_path)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'">
+        <a href="${href}" aria-label="${escapeHtml(tr(p, 'name'))}">
+          <img src="${imageUrl(p.image_path)}" alt="${escapeHtml(tr(p, 'name'))}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'">
         </a>
         ${tag}
       </div>
       <a class="product-info" href="${href}">
-        <h3>${escapeHtml(p.name)}</h3>
+        <h3>${escapeHtml(tr(p, 'name'))}</h3>
         <p class="price">${formatVND(p.price)}</p>
       </a>
       <div class="product-actions">
@@ -509,8 +515,8 @@ function postCardHTML(p, i = 0) {
       <div class="pc-media"><img src="${imageUrl(p.cover_path)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></div>
       <div class="pc-body">
         ${p.category ? `<span class="chip-tag">${escapeHtml(POST_CATEGORIES[p.category] || p.category)}</span>` : ''}
-        <h3>${escapeHtml(p.title)}</h3>
-        ${p.excerpt ? `<p>${escapeHtml(p.excerpt)}</p>` : ''}
+        <h3>${escapeHtml(tr(p, 'title'))}</h3>
+        ${tr(p, 'excerpt') ? `<p>${escapeHtml(tr(p, 'excerpt'))}</p>` : ''}
         <span class="read-more">Đọc thêm ${icon('arrow')}</span>
       </div>
     </a>`;

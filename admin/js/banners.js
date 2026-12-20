@@ -38,6 +38,13 @@ function setupBanners() {
     const field = el.dataset.field;
     let val = el.type === 'checkbox' ? el.checked : el.value.trim() || null;
     if (field === 'link' && val === '__custom') return;
+    if (field === 'title_en') {
+      const t = { ...(bn.translations || {}) };
+      if (val) t.en = { ...(t.en || {}), title: val }; else if (t.en) { delete t.en.title; if (!Object.keys(t.en).length) delete t.en; }
+      const { error } = await sb.from('banners').update({ translations: t }).eq('id', bn.id);
+      if (error) { toast(viError(error), 'error'); return; }
+      bn.translations = t; toast('Đã lưu', 'success'); return;
+    }
     const { error } = await sb.from('banners').update({ [field]: val }).eq('id', bn.id);
     if (error) { toast(viError(error), 'error'); return; }
     bn[field] = val;
@@ -79,6 +86,8 @@ function renderBanners() {
         <div class="bn-fields">
           <div class="field"><label>Tiêu đề trên ảnh (tuỳ chọn)</label>
             <input class="input" data-field="title" data-i="${i}" value="${escapeHtml(b.title || '')}" placeholder="Để trống nếu ảnh đã có chữ"></div>
+          <div class="field"><label>Tiêu đề tiếng Anh (tuỳ chọn)</label>
+            <input class="input" data-field="title_en" data-i="${i}" lang="en" value="${escapeHtml(b.translations?.en?.title || '')}" placeholder="Title in English"></div>
           <div class="field"><label>Khi bấm vào ảnh, mở</label>
             <select class="select" data-field="link" data-i="${i}">
               ${LINK_OPTIONS.map(([v, l]) => `<option value="${v}" ${(b.link || '') === v ? 'selected' : ''}>${l}</option>`).join('')}

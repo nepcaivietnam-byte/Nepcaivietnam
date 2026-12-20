@@ -5,7 +5,7 @@
 (async () => {
   await Layout.init('ve-nep');
   const box = document.getElementById('stories');
-  const { data, error } = await sb.from('posts').select('id, title, excerpt, content, cover_path')
+  const { data, error } = await sb.from('posts').select('id, title, excerpt, content, cover_path, translations')
     .eq('section', 've-nep').eq('is_published', true).order('sort_order').order('published_at');
   if (error || !data?.length) {
     box.innerHTML = `<div class="container"><p class="empty-state">${error ? escapeHtml(viError(error)) : 'Câu chuyện của Nếp đang được viết — hẹn Nương sớm nhé.'}</p></div>`;
@@ -13,12 +13,12 @@
   }
   box.innerHTML = `<div class="container">${data.map(p => `
     <article class="story" id="bai-${p.id}">
-      <div class="story-media reveal-img"><img src="${imageUrl(p.cover_path)}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></div>
+      <div class="story-media reveal-img"><img src="${imageUrl(p.cover_path)}" alt="${escapeHtml(tr(p, 'title'))}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></div>
       <div class="story-text reveal">
         <span class="ornament" data-lotus><i></i><i></i></span>
-        <h2>${escapeHtml(p.title)}</h2>
-        ${p.excerpt ? `<p class="lead">${escapeHtml(p.excerpt)}</p>` : ''}
-        <div class="prose">${richText(p.content || '')}</div>
+        <h2>${escapeHtml(tr(p, 'title'))}</h2>
+        ${tr(p, 'excerpt') ? `<p class="lead">${escapeHtml(tr(p, 'excerpt'))}</p>` : ''}
+        <div class="prose">${richText(tr(p, 'content') || '')}</div>
       </div>
     </article>`).join('')}</div>`;
   decorate(box);

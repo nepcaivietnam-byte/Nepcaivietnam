@@ -50,7 +50,7 @@ async function loadOrders() {
 
   const { data, error } = await sb
     .from('orders')
-    .select('id, total_amount, status, created_at, ship_type, ship_name, ship_phone, ship_address, payment_method, purchases(product_name, quantity, unit_price)')
+    .select('id, total_amount, status, created_at, ship_type, ship_name, ship_phone, ship_address, payment_method, purchases(product_name, quantity, unit_price, products(name, translations))')
     .eq('customer_id', Auth.user.id)
     .order('created_at', { ascending: false });
 
@@ -83,7 +83,7 @@ async function loadOrders() {
       <div class="order-items">
         ${o.purchases.map(it => `
           <div class="order-item">
-            <span>${escapeHtml(it.product_name)}</span>
+            <span>${escapeHtml(it.products ? tr(it.products, 'name') : it.product_name)}</span>
             <span class="q">× ${it.quantity}</span>
             <span>${formatVND(it.unit_price * it.quantity)}</span>
           </div>`).join('')}
@@ -136,7 +136,7 @@ async function loadSuggestions() {
   grid.innerHTML = skeletonCards(4);
   const { data, error } = await sb
     .from('products')
-    .select('id, sku, name, image_path, price, stock')
+    .select('id, sku, name, image_path, price, stock, translations')
     .gt('stock', 0)
     .order('created_at', { ascending: false })
     .limit(4);

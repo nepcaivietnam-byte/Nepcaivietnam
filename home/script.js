@@ -17,21 +17,21 @@
 
 /* ---------- 1. Banner trình chiếu ---------- */
 async function loadSlides() {
-  const { data } = await sb.from('banners').select('id, image_path, title, link').eq('is_active', true).order('sort_order').order('id');
+  const { data } = await sb.from('banners').select('id, image_path, title, link, translations').eq('is_active', true).order('sort_order').order('id');
   if (!data || !data.length) return;              // không có banner → giữ ảnh mặc định
   const wrap = document.getElementById('slides');
   wrap.innerHTML = data.map((b, i) => {
     const href = siteLink(b.link);
-    const cap = b.title ? `
+    const cap = tr(b, 'title') ? `
       <div class="slide-caption">
         <img class="cap-logo" src="/assets/images/brand/logo-full.png" alt="" width="260" height="217">
-        <h2>${escapeHtml(b.title)}</h2>
+        <h2>${escapeHtml(tr(b, 'title'))}</h2>
         ${href ? `<a class="btn" href="${escapeHtml(href)}" tabindex="${i ? -1 : 0}">Khám phá ngay</a>` : ''}
       </div>` : '';
     return `
       <div class="slide${i === 0 ? ' is-active' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${data.length}" ${i ? 'aria-hidden="true"' : ''}>
-        <img src="${imageUrl(b.image_path)}" alt="${escapeHtml(b.title || 'Nếp Cài — Cài một nét Xưa, giữ một nếp Việt')}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} draggable="false">
-        ${href && !b.title ? `<a class="slide-link" href="${escapeHtml(href)}" aria-label="Xem thêm" tabindex="${i ? -1 : 0}"></a>` : ''}
+        <img src="${imageUrl(b.image_path)}" alt="${escapeHtml(tr(b, 'title') || 'Nếp Cài — Cài một nét Xưa, giữ một nếp Việt')}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} draggable="false">
+        ${href && !tr(b, 'title') ? `<a class="slide-link" href="${escapeHtml(href)}" aria-label="Xem thêm" tabindex="${i ? -1 : 0}"></a>` : ''}
         ${cap}
       </div>`;
   }).join('');
@@ -93,22 +93,22 @@ function initSlider(wrap, n) {
 /* ---------- 2. Tập phẩm nổi bật ---------- */
 async function loadCollections() {
   const box = document.getElementById('featuredCollections');
-  const { data, error } = await sb.from('collections').select('id, name, tagline, image_path').eq('is_featured', true).order('sort_order').order('created_at').limit(4);
+  const { data, error } = await sb.from('collections').select('id, name, tagline, image_path, translations').eq('is_featured', true).order('sort_order').order('created_at').limit(4);
   if (error || !data?.length) { box.closest('section').hidden = true; return; }
   box.innerHTML = data.map((c, i) => `
     <a class="col-feature reveal" style="--d:${i}" href="${collectionHref(c.id)}">
       <div class="cf-text">
-        <h3>${escapeHtml(c.name).replace(/,\s*/, ',<br>')}</h3>
-        ${c.tagline ? `<p>${escapeHtml(c.tagline)}</p>` : ''}
+        <h3>${escapeHtml(tr(c, 'name')).replace(/,\s*/, ',<br>')}</h3>
+        ${tr(c, 'tagline') ? `<p>${escapeHtml(tr(c, 'tagline'))}</p>` : ''}
         <span class="read-more">Khám phá bộ sưu tập ${icon('chevron')}</span>
       </div>
-      <div class="cf-media"><img src="${imageUrl(c.image_path)}" alt="${escapeHtml(c.name)}" loading="lazy"></div>
+      <div class="cf-media"><img src="${imageUrl(c.image_path)}" alt="${escapeHtml(tr(c, 'name'))}" loading="lazy"></div>
     </a>`).join('');
   observeReveal(box);
 }
 
 /* ---------- 3. Trâm cài nổi bật ---------- */
-const PRODUCT_FIELDS = 'id, sku, name, image_path, price, stock, created_at';
+const PRODUCT_FIELDS = 'id, sku, name, image_path, price, stock, created_at, translations';
 async function loadProducts() {
   const grid = document.getElementById('featuredProducts');
   grid.innerHTML = skeletonCards(4);
@@ -133,22 +133,22 @@ async function loadProducts() {
 
 /* ---------- 4. Về Nếp ---------- */
 async function loadAbout() {
-  const { data } = await sb.from('posts').select('title, excerpt, content, cover_path').eq('section', 've-nep').eq('is_published', true)
+  const { data } = await sb.from('posts').select('title, excerpt, content, cover_path, translations').eq('section', 've-nep').eq('is_published', true)
     .order('sort_order').order('published_at').limit(1).maybeSingle();
   if (!data) return;
-  const text = data.excerpt || (data.content || '').split(/\n{2,}/)[0];
+  const text = tr(data, 'excerpt') || (tr(data, 'content') || '').split(/\n{2,}/)[0];
   if (text) document.getElementById('aboutExcerpt').textContent = text;
   if (data.cover_path) {
     const img = document.getElementById('aboutImg');
     img.src = imageUrl(data.cover_path);
-    img.alt = data.title;
+    img.alt = tr(data, 'title');
   }
 }
 
 /* ---------- 5. Góc Nếp ---------- */
 async function loadCorner() {
   const box = document.getElementById('cornerPosts');
-  const { data } = await sb.from('posts').select('id, title, excerpt, category, cover_path').eq('section', 'goc-nep').eq('is_published', true)
+  const { data } = await sb.from('posts').select('id, title, excerpt, category, cover_path, translations').eq('section', 'goc-nep').eq('is_published', true)
     .order('published_at', { ascending: false }).limit(3);
   if (!data?.length) { box.closest('section').hidden = true; return; }
   box.innerHTML = data.map((p, i) => postCardHTML(p, i)).join('');

@@ -705,3 +705,9 @@ label.btn { cursor: pointer; }
   .timeline { font-size: .7rem; }
   .chart-box { height: 240px; padding: 10px; }
 }
+
+/* ---- Khối bản tiếng Anh trong form ---- */
+.en-block { border: 1px dashed var(--line, #d9cfc0); border-radius: 10px; padding: .6rem .9rem; display: grid; gap: .7rem; }
+.en-block[open] { padding-bottom: .9rem; }
+.en-block summary { cursor: pointer; font-weight: 600; color: var(--wine, #800020); list-style-position: inside; }
+.en-block summary small { font-weight: 400; color: var(--muted, #7a6e64); }

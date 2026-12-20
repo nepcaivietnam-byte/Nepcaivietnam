@@ -17,7 +17,7 @@ async function loadProducts() {
   const ids = Cart.get().map(i => i.id);
   products = {};
   if (!ids.length) return;
-  const { data, error } = await sb.from('products').select('id, sku, name, image_path, price, stock').in('id', ids);
+  const { data, error } = await sb.from('products').select('id, sku, name, image_path, price, stock, translations').in('id', ids);
   if (error) { toast(viError(error), 'error'); return; }
   (data || []).forEach(p => { products[p.id] = p; });
   // Bỏ sản phẩm đã bị xoá khỏi kho
@@ -63,9 +63,9 @@ function render() {
     const href = `/product/?id=${encodeURIComponent(p.id)}`;
     return `
       <div class="cart-row" data-id="${escapeHtml(p.id)}">
-        <a class="cart-thumb" href="${href}"><img src="${imageUrl(p.image_path)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></a>
+        <a class="cart-thumb" href="${href}"><img src="${imageUrl(p.image_path)}" alt="${escapeHtml(tr(p, 'name'))}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></a>
         <div>
-          <a class="cart-name" href="${href}">${escapeHtml(p.name)}</a>
+          <a class="cart-name" href="${href}">${escapeHtml(tr(p, 'name'))}</a>
           <p class="cart-unit">${formatVND(p.price)} · Mã ${escapeHtml(p.sku)}</p>
           <div class="qty">
             <button type="button" data-act="minus" aria-label="Giảm">${icon('minus')}</button>

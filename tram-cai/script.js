@@ -19,14 +19,14 @@ let state = { cat: 'all', collection: '', q: '', sort: 'new', page: 1 };
   const grid = document.getElementById('productGrid');
   grid.innerHTML = skeletonCards(8);
   const [{ data, error }, { data: cols }] = await Promise.all([
-    sb.from('products').select('id, sku, name, image_path, price, stock, category, is_featured, collection_id, created_at').order('created_at', { ascending: false }),
-    sb.from('collections').select('id, name').order('sort_order')
+    sb.from('products').select('id, sku, name, image_path, price, stock, category, is_featured, collection_id, created_at, translations').order('created_at', { ascending: false }),
+    sb.from('collections').select('id, name, translations').order('sort_order')
   ]);
   if (error) { renderProducts(grid, null, error); return; }
   all = data || [];
 
   const sel = document.getElementById('colSelect');
-  (cols || []).forEach(c => sel.add(new Option(c.name, c.id)));
+  (cols || []).forEach(c => sel.add(new Option(tr(c, 'name'), c.id)));
   sel.value = state.collection;
   if (!(cols || []).length) sel.hidden = true;
 
@@ -61,7 +61,7 @@ function apply(scroll) {
   const q = norm(state.q);
   const newCut = Date.now() - NEW_DAYS * 864e5;
   let list = all.filter(p =>
-    (!q || norm(p.name).includes(q) || norm(p.sku).includes(q)) &&
+    (!q || norm(tr(p, 'name')).includes(q) || norm(p.name).includes(q) || norm(p.sku).includes(q)) &&
     (!state.collection || p.collection_id === state.collection));
   if (state.cat === 'featured') list = list.filter(p => p.is_featured);
   else if (state.cat === 'new') {
@@ -72,7 +72,7 @@ function apply(scroll) {
   switch (state.sort) {
     case 'price-asc': list.sort((a, b) => a.price - b.price); break;
     case 'price-desc': list.sort((a, b) => b.price - a.price); break;
-    case 'name': list.sort((a, b) => a.name.localeCompare(b.name, 'vi')); break;
+    case 'name': list.sort((a, b) => tr(a, 'name').localeCompare(tr(b, 'name'), 'vi')); break;
     default: list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   }
 

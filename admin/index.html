@@ -363,6 +363,15 @@
             <textarea class="input" id="pfCare" rows="6" placeholder="Để trống sẽ dùng hướng dẫn mặc định" hidden></textarea>
             <small class="muted fmt-hint">Định dạng: dòng trống = đoạn mới · <code>## </code> tiêu đề nhỏ · <code>- </code> gạch đầu dòng · <code>**đậm**</code></small>
           </div>
+          <details class="en-block">
+            <summary>Bản tiếng Anh <small>(English — hiện khi khách chọn EN; để trống sẽ hiện tiếng Việt)</small></summary>
+            <div class="field"><label>Name</label><input class="input" data-en="name" lang="en"></div>
+            <div class="field"><label>Tagline</label><input class="input" data-en="tagline" lang="en"></div>
+            <div class="field"><label>Description</label><textarea class="input" data-en="description" rows="5" lang="en"></textarea></div>
+            <div class="field"><label>Material & size</label><textarea class="input" data-en="material" rows="4" lang="en"></textarea></div>
+            <div class="field"><label>How to use</label><textarea class="input" data-en="usage" rows="4" lang="en"></textarea></div>
+            <div class="field"><label>Care</label><textarea class="input" data-en="care" rows="4" lang="en"></textarea></div>
+          </details>
         </div>
       </div>
       <p class="form-msg" id="pfMsg"></p>
@@ -399,6 +408,13 @@
             <div class="field"><label for="cfSort">Thứ tự hiển thị</label><input class="input" id="cfSort" type="number" step="1" inputmode="numeric" value="0"></div>
             <label class="switch self-end"><input type="checkbox" id="cfFeatured" checked><span></span>Nổi bật trên trang chủ</label>
           </div>
+          <details class="en-block">
+            <summary>Bản tiếng Anh <small>(English — hiện khi khách chọn EN; để trống sẽ hiện tiếng Việt)</small></summary>
+            <div class="field"><label>Name</label><input class="input" data-en="name" lang="en"></div>
+            <div class="field"><label>Tagline</label><input class="input" data-en="tagline" lang="en"></div>
+            <div class="field"><label>Description</label><textarea class="input" data-en="description" rows="5" lang="en"></textarea></div>
+            <div class="field"><label>Quote</label><input class="input" data-en="quote" lang="en"></div>
+          </details>
         </div>
       </div>
       <p class="form-msg" id="cfMsg"></p>
@@ -449,6 +465,12 @@
             <div class="preview prose" id="poPreview" hidden></div>
             <small class="muted fmt-hint">Định dạng: dòng trống = đoạn mới · <code>## </code> tiêu đề nhỏ · <code>- </code> gạch đầu dòng · <code>**đậm**</code> · <code>*nghiêng*</code></small>
           </div>
+          <details class="en-block">
+            <summary>Bản tiếng Anh <small>(English — hiện khi khách chọn EN; để trống sẽ hiện tiếng Việt)</small></summary>
+            <div class="field"><label>Title</label><input class="input" data-en="title" lang="en"></div>
+            <div class="field"><label>Excerpt</label><textarea class="input" data-en="excerpt" rows="2" lang="en"></textarea></div>
+            <div class="field"><label>Content</label><textarea class="input" data-en="content" rows="10" lang="en"></textarea></div>
+          </details>
         </div>
       </div>
       <p class="form-msg" id="poMsg"></p>
@@ -512,6 +534,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/common.js"></script>
   <script src="js/core.js"></script>
   <script src="js/dashboard.js"></script>

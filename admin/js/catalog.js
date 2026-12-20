@@ -6,7 +6,7 @@ VIEWS.products = { title: 'Sản phẩm', eyebrow: 'Sản phẩm', el: 'products
 VIEWS.stock = { title: 'Tồn kho', eyebrow: 'Sản phẩm', el: 'stock', load: loadStock };
 
 let products = [];
-const PRODUCT_COLS = 'id, sku, name, image_path, price, stock, created_at, collection_id, category, is_featured, tagline, description, material, usage, care';
+const PRODUCT_COLS = 'id, sku, name, image_path, price, stock, created_at, collection_id, category, is_featured, tagline, description, material, usage, care, translations';
 
 /* =========================== BỘ SƯU TẬP =========================== */
 let editingCol = null, colDz = null;
@@ -58,6 +58,7 @@ function openCollectionModal(c) {
   $('cfQuote').value = c?.quote || '';
   $('cfSort').value = c?.sort_order ?? (collections.length ? Math.max(...collections.map(x => x.sort_order)) + 1 : 1);
   $('cfFeatured').checked = c ? c.is_featured : true;
+  fillEn($('collectionForm'), c);
   colDz.reset(c ? imageUrl(c.image_path) : null);
   openModal($('collectionModal'));
   setTimeout(() => $('cfName').focus(), 50);
@@ -75,7 +76,8 @@ async function saveCollection(e) {
     if (colDz.file) newPath = await uploadImage(colDz.file, 'collections');
     const payload = {
       name, tagline: $('cfTagline').value.trim() || null, description: $('cfDesc').value.trim() || null,
-      quote: $('cfQuote').value.trim() || null, sort_order: Number($('cfSort').value) || 0, is_featured: $('cfFeatured').checked
+      quote: $('cfQuote').value.trim() || null, sort_order: Number($('cfSort').value) || 0, is_featured: $('cfFeatured').checked,
+      translations: readEn($('collectionForm'), editingCol)
     };
     if (newPath) payload.image_path = newPath;
     const { error } = editingCol
@@ -204,6 +206,7 @@ async function openProductModal(p) {
   set('pfCategory', p?.category || 'tram-cai'); set('pfTagline', p?.tagline);
   set('pfDesc', p?.description); set('pfMaterial', p?.material); set('pfUsage', p?.usage); set('pfCare', p?.care);
   $('pfFeatured').checked = !!p?.is_featured;
+  fillEn($('productForm'), p);
   document.querySelector('#productModal .mini-tabs [data-pt="pfDesc"]').click();
   prodDz.reset(p?.image_path ? imageUrl(p.image_path) : null);
   renderGallery();
@@ -261,7 +264,8 @@ async function saveProduct(e) {
     const txt = id => $(id).value.trim() || null;
     const payload = {
       sku, name, price: Math.round(price), stock, collection_id, category: $('pfCategory').value, is_featured: $('pfFeatured').checked,
-      tagline: txt('pfTagline'), description: txt('pfDesc'), material: txt('pfMaterial'), usage: txt('pfUsage'), care: txt('pfCare')
+      tagline: txt('pfTagline'), description: txt('pfDesc'), material: txt('pfMaterial'), usage: txt('pfUsage'), care: txt('pfCare'),
+      translations: readEn($('productForm'), editingProd)
     };
     if (mainPath) payload.image_path = mainPath;
     const { data: saved, error } = editingProd

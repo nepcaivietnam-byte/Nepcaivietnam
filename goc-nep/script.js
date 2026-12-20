@@ -27,7 +27,7 @@ let posts = [];
 
   const grid = document.getElementById('postGrid');
   grid.innerHTML = '<div class="skeleton" style="height:260px"></div>'.repeat(3);
-  const { data, error } = await sb.from('posts').select('id, title, excerpt, category, cover_path, published_at')
+  const { data, error } = await sb.from('posts').select('id, title, excerpt, category, cover_path, published_at, translations')
     .eq('section', 'goc-nep').eq('is_published', true).order('published_at', { ascending: false });
   if (error) { grid.innerHTML = `<p class="empty-state">${escapeHtml(viError(error))}</p>`; return; }
   posts = data || [];
@@ -52,8 +52,8 @@ function render(scroll) {
       <div class="pf-media"><img src="${imageUrl(lead.cover_path)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></div>
       <div class="pf-body">
         ${lead.category ? `<span class="chip-tag">${escapeHtml(POST_CATEGORIES[lead.category] || '')}</span>` : ''}
-        <h2>${escapeHtml(lead.title)}</h2>
-        ${lead.excerpt ? `<p>${escapeHtml(lead.excerpt)}</p>` : ''}
+        <h2>${escapeHtml(tr(lead, 'title'))}</h2>
+        ${tr(lead, 'excerpt') ? `<p>${escapeHtml(tr(lead, 'excerpt'))}</p>` : ''}
         <time>${formatDate(lead.published_at)}</time>
         <span class="read-more">Đọc bài viết ${icon('arrow')}</span>
       </div>

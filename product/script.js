@@ -21,17 +21,17 @@ let P = null;
   if (!id) return notFound();
 
   const [{ data: p }, { data: imgs }] = await Promise.all([
-    sb.from('products').select('*, collections(id, name, tagline, image_path)').eq('id', id).maybeSingle(),
+    sb.from('products').select('*, collections(id, name, tagline, image_path, translations)').eq('id', id).maybeSingle(),
     sb.from('product_images').select('image_path').eq('product_id', id).order('sort_order').order('id')
   ]);
   if (!p) return notFound();
   P = p;
-  document.title = `${p.name} | Nếp Cài`;
+  document.title = `${tr(p, 'name')} | Nếp Cài`;
   const col = p.collections;
 
   document.getElementById('crumbs').innerHTML = `<a href="/">Trang chủ</a>${icon('chevron')}` +
-    (col ? `<a href="/tap-pham/">Tập phẩm</a>${icon('chevron')}<a href="${collectionHref(col.id)}">${escapeHtml(col.name)}</a>`
-         : `<a href="/tram-cai/">Trâm cài</a>`) + `${icon('chevron')}<span>${escapeHtml(p.name)}</span>`;
+    (col ? `<a href="/tap-pham/">Tập phẩm</a>${icon('chevron')}<a href="${collectionHref(col.id)}">${escapeHtml(tr(col, 'name'))}</a>`
+         : `<a href="/tram-cai/">Trâm cài</a>`) + `${icon('chevron')}<span>${escapeHtml(tr(p, 'name'))}</span>`;
 
   const photos = [p.image_path, ...(imgs || []).map(i => i.image_path)].filter(Boolean);
   if (!photos.length) photos.push(null);
@@ -43,18 +43,18 @@ let P = null;
       <div class="pd-thumbs" id="thumbs">
         ${photos.map((ph, i) => `<button type="button" data-i="${i}" aria-label="Ảnh ${i + 1}" aria-current="${i === 0}"><img src="${imageUrl(ph)}" alt="" loading="lazy"></button>`).join('')}
       </div>
-      <div class="pd-main" id="pdMain"><img id="mainImg" src="${imageUrl(photos[0])}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></div>
+      <div class="pd-main" id="pdMain"><img id="mainImg" src="${imageUrl(photos[0])}" alt="${escapeHtml(tr(p, 'name'))}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></div>
     </div>
     <div class="pd-info">
       <span class="ornament" data-lotus><i></i><i></i></span>
-      <h1>${escapeHtml(p.name)}</h1>
+      <h1>${escapeHtml(tr(p, 'name'))}</h1>
       <p class="pd-price">${formatVND(p.price)}</p>
-      ${p.tagline ? `<p class="pd-tag">${escapeHtml(p.tagline)}</p>` : ''}
+      ${tr(p, 'tagline') ? `<p class="pd-tag">${escapeHtml(tr(p, 'tagline'))}</p>` : ''}
       <div class="pd-meta">
         <span class="pd-stock ${out ? 'out' : p.stock <= 3 ? 'low' : ''}">${stockText}</span>
         <span>Mã: ${escapeHtml(p.sku)}</span>
         <span>${escapeHtml(PRODUCT_CATEGORIES[p.category] || 'Trâm cài')}</span>
-        ${col ? `<span>Bộ sưu tập: <a href="${collectionHref(col.id)}">${escapeHtml(col.name)}</a></span>` : ''}
+        ${col ? `<span>Bộ sưu tập: <a href="${collectionHref(col.id)}">${escapeHtml(tr(col, 'name'))}</a></span>` : ''}
       </div>
       <div class="pd-qty">
         <span>Số lượng:</span>
@@ -84,8 +84,8 @@ let P = null;
     cta.style.backgroundImage = `url('${imageUrl(col.image_path)}')`;
     cta.innerHTML = `<div class="container"><div class="cta-box reveal">
         <span class="ornament" data-lotus><i></i><i></i></span>
-        <p class="q">${escapeHtml(col.name)}</p>
-        ${col.tagline ? `<p>${escapeHtml(col.tagline)}</p>` : ''}
+        <p class="q">${escapeHtml(tr(col, 'name'))}</p>
+        ${tr(col, 'tagline') ? `<p>${escapeHtml(tr(col, 'tagline'))}</p>` : ''}
         <a class="btn" href="${collectionHref(col.id)}">Khám phá thêm bộ sưu tập</a></div></div>`;
     cta.hidden = false;
     decorate(cta); observeReveal(cta);
@@ -139,7 +139,7 @@ function setupTabs() {
   const tabs = [...document.querySelectorAll('#tabs [data-tab]')];
   const ink = document.getElementById('tabInk');
   const panel = document.getElementById('tabPanel');
-  const content = { desc: P.description, material: P.material, usage: P.usage, care: P.care };
+  const content = { desc: tr(P, 'description'), material: tr(P, 'material'), usage: tr(P, 'usage'), care: tr(P, 'care') };
   const move = t => { ink.style.transform = `translateX(${t.offsetLeft}px) scaleX(${t.offsetWidth})`; };
   const show = (t, first) => {
     tabs.forEach(x => { x.classList.toggle('active', x === t); x.setAttribute('aria-selected', x === t); });
@@ -156,7 +156,7 @@ function setupTabs() {
 
 /* ---------- Sản phẩm liên quan: cùng bộ sưu tập trước, rồi các sản phẩm khác ---------- */
 async function loadRelated(col) {
-  const F = 'id, sku, name, image_path, price, stock, created_at';
+  const F = 'id, sku, name, image_path, price, stock, created_at, translations';
   let list = [];
   if (col) {
     const { data } = await sb.from('products').select(F).eq('collection_id', col.id).neq('id', P.id).limit(8);

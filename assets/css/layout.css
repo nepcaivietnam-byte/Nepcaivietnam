@@ -400,3 +400,11 @@
   .filter-tabs button, .filter-tabs a { flex: none; padding: 8px 16px; }
   .title-lotus i { display: none; }
 }
+
+/* ---------- Chọn ngôn ngữ (VI / EN) ---------- */
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; margin-right: 4px; border: 1px solid var(--line); border-radius: 20px; background: rgba(255, 255, 255, .5); }
+.lang-switch button { min-width: 30px; height: 24px; padding: 0 7px; border-radius: 16px; font-family: var(--sans); font-size: .7rem; font-weight: 700; letter-spacing: .06em; color: var(--muted); transition: background 150ms ease, color 150ms ease, transform var(--dur-press) var(--ease-out); touch-action: manipulation; }
+.lang-switch button[aria-pressed="true"] { background: var(--wine); color: var(--cream); }
+.lang-switch button:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .lang-switch button[aria-pressed="false"]:hover { color: var(--wine); } }
+@media (max-width: 560px) { .lang-switch { margin-right: 0; } .lang-switch button { min-width: 26px; padding: 0 5px; } }

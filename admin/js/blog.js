@@ -87,6 +87,7 @@ function openPostModal(p) {
   $('poExcerpt').value = p?.excerpt || '';
   $('poContent').value = p?.content || '';
   $('poPublished').checked = p ? p.is_published : true;
+  fillEn($('postForm'), p);
   $('poDate').value = toDateInput(p?.published_at);
   $('poCatField').hidden = ve;
   $('poSortField').hidden = !ve;
@@ -115,7 +116,8 @@ async function savePost(e) {
     const payload = {
       section, title, content, excerpt: $('poExcerpt').value.trim() || null,
       category: ve ? null : $('poCategory').value, sort_order: ve ? Number($('poSort').value) || 0 : (editingPost?.sort_order || 0),
-      is_published: $('poPublished').checked, published_at: date.toISOString()
+      is_published: $('poPublished').checked, published_at: date.toISOString(),
+      translations: readEn($('postForm'), editingPost)
     };
     if (newPath) payload.cover_path = newPath;
     const { error } = editingPost
