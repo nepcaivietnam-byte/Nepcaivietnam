@@ -122,8 +122,29 @@ function checkImage(file) {
   if (file.size > 5 * 1024 * 1024) return `Ảnh “${file.name}” vượt quá 5MB.`;
   return null;
 }
-async function uploadImage(file, folder) {
+/* Nén ảnh ngay trên trình duyệt: thu nhỏ cạnh dài về `max` px và xuất WebP.
+   Trả lại file gốc nếu không nén được (GIF động, trình duyệt không xuất WebP) hoặc bản nén không nhẹ hơn. */
+async function compressImage(file, { max = 1600, quality = 0.82 } = {}) {
+  if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) return file;
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { return file; }
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', quality));
+  if (!blob || blob.type !== 'image/webp') return file;
+  if (blob.size >= file.size && scale === 1) return file;
+  return new File([blob], file.name.replace(/\.[a-z0-9]+$/i, '') + '.webp', { type: 'image/webp' });
+}
+
+async function uploadImage(file, folder, { compressed = false } = {}) {
   const bad = checkImage(file); if (bad) throw new Error(bad);
+  if (!compressed) file = await compressImage(file, { max: folder === 'banners' ? 2048 : 1600 });
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await sb.storage.from(BUCKET).upload(path, file, { cacheControl: '31536000', contentType: file.type, upsert: false });

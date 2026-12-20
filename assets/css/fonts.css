@@ -1,6 +1,6 @@
 /* =========================================================
    FONT NỘI DUNG: TeX Gyre Pagella (tự host, bản cắt gọn Latin + tiếng Việt)
-   Tiêu đề vẫn dùng Cormorant Garamond (tải từ Google Fonts trong <head><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MM5GKR99"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());</script> mỗi trang)
+   Tiêu đề vẫn dùng Cormorant Garamond (tải từ Google Fonts trong <head> mỗi trang)
    Giấy phép: GUST Font License — xem assets/fonts/GUST-FONT-LICENSE.txt
    Font có 2 độ đậm: 400 (thường) và 700 (đậm); các độ đậm 300/500/600 trong CSS
    sẽ được trình duyệt quy về độ gần nhất.

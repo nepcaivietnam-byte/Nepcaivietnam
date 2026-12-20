@@ -14,7 +14,7 @@
 
   setupNav(); setupModals(); setupDrawers(); setupConfirm();
   setupDashboard(); setupOrders(); setupCollections(); setupProducts(); setupStock();
-  setupBlog(); setupBanners(); setupReports(); setupCustomers(); setupSubscribers();
+  setupBlog(); setupBanners(); setupImages(); setupReports(); setupCustomers(); setupSubscribers();
   $('logoutBtn').onclick = () => Auth.logout();
 
   // Link cũ (#inventory, #revenue, #summary) vẫn mở đúng mục mới

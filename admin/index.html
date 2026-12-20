@@ -68,6 +68,10 @@
           <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 16 6-5 4 4 3-3 7 6"/></svg>
           Banner trang chủ
         </button>
+        <button class="side-link" data-view="images">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          Tối ưu ảnh
+        </button>
 
         <span class="side-group">Báo cáo</span>
         <button class="side-link" data-view="reports">
@@ -242,6 +246,38 @@
           </label>
         </div>
         <div class="banner-list" id="bannerList"></div>
+      </section>
+
+      <!-- ========== TỐI ƯU ẢNH ========== -->
+      <section class="view" id="view-images">
+        <p class="muted img-intro">Ảnh nặng làm tốn băng thông Supabase (gói Free: 5GB/tháng) và làm web tải chậm. Ảnh mới tải lên đã được <strong>tự nén sang WebP</strong>; trang này xử lý các ảnh cũ.</p>
+        <div class="img-stats" id="imgStats"></div>
+        <div class="card img-step">
+          <div>
+            <h2>1. Nén ảnh đang dùng</h2>
+            <p class="muted">Đổi ảnh PNG/JPG đang hiển thị trên web sang WebP (nhẹ hơn khoảng 5–10 lần, nhìn như cũ). Bản gốc được chuyển vào thư mục <code>backup/</code> để phòng khi cần.</p>
+          </div>
+          <button class="btn" type="button" id="optimizeBtn">Nén ảnh đang dùng</button>
+          <ol class="opt-log" id="optLog" hidden></ol>
+        </div>
+        <div class="card img-step" id="orphanBox">
+          <div>
+            <h2>2. Ảnh không dùng</h2>
+            <p class="muted">File trong Storage không còn gắn với sản phẩm, bộ sưu tập, bài viết hay banner nào.</p>
+          </div>
+          <div class="img-actions">
+            <button class="btn btn-ghost" type="button" id="scanOrphansBtn">Quét lại</button>
+            <button class="btn btn-danger" type="button" id="deleteOrphansBtn" disabled>Xoá ảnh không dùng</button>
+          </div>
+          <ul class="orphan-list" id="orphanList"></ul>
+        </div>
+        <div class="card img-step">
+          <div>
+            <h2>3. Xoá bản sao lưu</h2>
+            <p class="muted">Sau khi xem lại web thấy ảnh hiển thị đúng, xoá thư mục <code>backup/</code> để giải phóng dung lượng.</p>
+          </div>
+          <button class="btn btn-ghost" type="button" id="deleteBackupBtn" disabled>Xoá bản sao lưu</button>
+        </div>
       </section>
 
       <!-- ========== DOANH THU & BÁO CÁO ========== -->
@@ -542,6 +578,7 @@
   <script src="js/catalog.js"></script>
   <script src="js/blog.js"></script>
   <script src="js/banners.js"></script>
+  <script src="js/images.js"></script>
   <script src="js/reports.js"></script>
   <script src="js/main.js"></script>
 </body>
