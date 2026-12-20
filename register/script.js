@@ -36,7 +36,7 @@ document.getElementById('registerForm').addEventListener('submit', async e => {
     password,
     options: {
       data: { full_name, phone, address },
-      emailRedirectTo: location.origin + location.pathname.replace(/register\/.*$/, 'login/index.html')
+      emailRedirectTo: location.origin + '/xac-thuc/'   // trang báo "Xác thực thành công"
     }
   });
   btn.classList.remove('loading');

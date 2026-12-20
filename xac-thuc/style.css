@@ -1,0 +1,20 @@
+/* ================= XÁC THỰC EMAIL ================= */
+.verify-box { text-align: center; }
+.verify-state { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: rise 500ms var(--ease-out) both; }
+.verify-state .lead { color: var(--muted); max-width: 380px; margin-bottom: 10px; }
+.verify-icon { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; margin-bottom: 6px; }
+.verify-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.verify-icon.ok { background: rgba(47, 107, 61, .12); color: var(--success); }
+.verify-icon.ok path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw 500ms var(--ease-out) 200ms forwards; }
+.verify-icon.warn { background: rgba(184, 137, 62, .15); color: var(--gold); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.verify-spinner { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--wine-08); border-top-color: var(--wine); animation: spin 800ms linear infinite; margin-bottom: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.verify-actions { display: grid; gap: 10px; width: 100%; max-width: 360px; }
+.verify-state > .btn { max-width: 360px; }
+.resend { width: 100%; max-width: 360px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); text-align: left; }
+@media (prefers-reduced-motion: reduce) {
+  .verify-state { animation: none; }
+  .verify-icon.ok path { animation: none; stroke-dashoffset: 0; }
+  .verify-spinner { animation-duration: 2s; }
+}

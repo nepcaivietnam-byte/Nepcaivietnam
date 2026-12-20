@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MM5GKR99"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#800020">
+  <title>Xác thực email | Nếp Cài</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/images/brand/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/tex-gyre-pagella-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/login/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script>/* giữ lại thông tin Supabase gắn trên link trước khi thư viện tự xoá */ window.__AUTH_HASH = location.hash; window.__AUTH_QS = location.search;</script>
+</head>
+<body>
+  <div class="auth">
+    <aside class="auth-visual">
+      <img src="/assets/images/auth-sen.jpg" alt="">
+      <div class="auth-quote">
+        <a class="logo" href="/" id="brandLogo"></a>
+        <p>“Cài một nét Xưa,<br>giữ một nếp Việt.”</p>
+      </div>
+    </aside>
+
+    <main class="auth-panel">
+      <a class="back-link" href="/">← Về trang chủ</a>
+      <div class="auth-box verify-box" id="verifyBox" aria-live="polite">
+        <div class="verify-state" id="stateLoading">
+          <span class="verify-spinner" aria-hidden="true"></span>
+          <h1>Đang xác thực…</h1>
+          <p class="lead">Nếp đang kiểm tra liên kết trong email của Nương.</p>
+        </div>
+
+        <div class="verify-state" id="stateSuccess" hidden>
+          <span class="verify-icon ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="eyebrow">Hoàn tất</span>
+          <h1>Xác thực thành công!</h1>
+          <p class="lead" id="successText">Tài khoản của Nương đã được kích hoạt. Chào mừng Nương đến với Nếp Cài.</p>
+          <div class="verify-actions">
+            <a class="btn btn-block" href="/tram-cai/">Bắt đầu mua sắm</a>
+            <a class="btn btn-outline btn-block" href="/customer/">Tài khoản của tôi</a>
+          </div>
+        </div>
+
+        <div class="verify-state" id="stateError" hidden>
+          <span class="verify-icon warn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></span>
+          <span class="eyebrow">Chưa xác thực được</span>
+          <h1 id="errorTitle">Liên kết đã hết hạn hoặc đã được sử dụng</h1>
+          <p class="lead" id="errorText">Nếu Nương đã bấm liên kết này trước đó thì tài khoản <strong>đã được xác thực</strong> — Nương chỉ cần đăng nhập. Nếu chưa, hãy nhập Gmail để Nếp gửi lại email xác thực mới.</p>
+          <a class="btn btn-block" href="/login/">Đăng nhập</a>
+          <form id="resendForm" class="resend" novalidate>
+            <div class="field">
+              <label for="resendEmail">Gửi lại email xác thực</label>
+              <input class="input" id="resendEmail" type="email" autocomplete="email" placeholder="ban@gmail.com">
+            </div>
+            <button class="btn btn-outline btn-block" type="submit" id="resendBtn">Gửi lại email</button>
+            <p class="form-msg" id="resendMsg"></p>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/common.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
