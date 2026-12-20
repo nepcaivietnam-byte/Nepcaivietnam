@@ -39,7 +39,7 @@ const NEXT_ACTIONS = {
 };
 const DESTRUCTIVE = { cancelled: 'Bấm lần nữa để huỷ', returned: 'Bấm lần nữa để hoàn' };
 
-const ORDER_SELECT = 'id, total_amount, status, created_at, confirmed_at, shipped_at, completed_at, ship_type, ship_name, ship_phone, ship_address, payment_method, note, ' +
+const ORDER_SELECT = 'id, total_amount, status, created_at, confirmed_at, shipped_at, completed_at, ship_type, ship_name, ship_phone, ship_address, payment_method, payment_status, paid_at, paid_amount, pay_code, note, ' +
   'customers(full_name, email, phone, address), purchases(product_name, quantity, unit_price, product_id)';
 let orders = [];
 let orderMode = 'orders';
@@ -117,9 +117,16 @@ function renderOrders(intro) {
       <td class="ship-cell">${escapeHtml(o.ship_name || '—')} · ${escapeHtml(o.ship_phone || '')}<br>
         <span class="addr">${o.ship_type === 'other' ? '<em class="tag-other">Địa chỉ khác</em> ' : ''}${escapeHtml(o.ship_address || '')}</span></td>
       <td>${formatDate(o.created_at)}</td>
-      <td>${statusPill(o.status)}</td>
+      <td>${statusPill(o.status)}${payPill(o)}</td>
       <td class="num"><strong>${formatVND(o.total_amount)}</strong></td>
     </tr>`).join('');
+}
+
+function payPill(o) {
+  if (o.payment_method !== 'qr') return '';
+  const m = { paid: ['paid', 'Đã thanh toán'], refund_needed: ['refund', 'Cần hoàn tiền'] }[o.payment_status]
+    || (o.status === 'cancelled' ? ['void', 'QR chưa trả'] : ['unpaid', 'Chờ thanh toán']);
+  return ` <span class="pay-pill ${m[0]}">${m[1]}</span>`;
 }
 
 async function openOrder(id) {
@@ -158,7 +165,9 @@ function renderDrawer(o) {
         <dt>Người nhận</dt><dd>${escapeHtml(o.ship_name || '—')}</dd>
         <dt>Điện thoại</dt><dd>${tel(o.ship_phone)}</dd>
         <dt>Địa chỉ</dt><dd><strong>${escapeHtml(o.ship_address || '—')}</strong></dd>
-        <dt>Thanh toán</dt><dd>${o.payment_method === 'qr' ? 'Chuyển khoản QR' : 'Thanh toán khi nhận hàng (COD)'}</dd>
+        <dt>Thanh toán</dt><dd>${o.payment_method === 'qr'
+          ? `Chuyển khoản QR · mã <code>${escapeHtml(o.pay_code || '')}</code> ${payPill(o)}${o.paid_at ? `<br><small>Nhận ${formatVND(o.paid_amount)} lúc ${dt(o.paid_at)}</small>` : ''}`
+          : 'Thanh toán khi nhận hàng (COD)'}</dd>
         ${o.note ? `<dt>Ghi chú</dt><dd class="d-note">${escapeHtml(o.note)}</dd>` : ''}
       </dl>
     </section>

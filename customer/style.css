@@ -163,3 +163,10 @@ main { transition: opacity 300ms ease; }
 
 .order-ship { padding: 12px 24px 0; font-size: .84rem; color: var(--muted); overflow-wrap: anywhere; }
 .order-ship strong { color: var(--ink); font-weight: 500; }
+
+/* Thanh toán QR */
+.pay-badge { font-size: .74rem; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pay-badge.paid { color: #2f6b3a; }
+.pay-badge.unpaid { color: #9a6a12; }
+.pay-badge.refund { color: var(--wine); }
+.order-pay { margin: 10px 0 0; }

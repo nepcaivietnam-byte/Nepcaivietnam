@@ -15,6 +15,10 @@ let lines = [];         // [{ p: product, qty }]
   await Layout.init('');
   profile = Auth.profile;
 
+  // Mở lại màn hình QR của một đơn đã đặt (từ trang Tài khoản: /checkout/?pay=123)
+  const payId = Number(new URLSearchParams(location.search).get('pay'));
+  if (payId) { document.body.classList.remove('is-loading'); return resumeQr(payId); }
+
   const bn = getBuyNow();
   mode = bn && bn.id ? 'buy' : 'cart';
   $('editCart').hidden = mode === 'buy';
@@ -149,6 +153,7 @@ $('checkoutForm').addEventListener('submit', async e => {
     if (address.length < 8) { $('shipAddress').focus(); return showMsg('Vui lòng nhập địa chỉ nhận hàng đầy đủ.'); }
   }
 
+  const payment = document.querySelector('input[name="payment"]:checked')?.value || 'cod';
   const btn = $('placeBtn');
   btn.classList.add('loading');
   showMsg('');
@@ -159,7 +164,7 @@ $('checkoutForm').addEventListener('submit', async e => {
     p_ship_phone: shipType === 'other' ? phone : null,
     p_ship_address: shipType === 'other' ? address : null,
     p_note: $('note').value.trim() || null,
-    p_payment: 'cod'
+    p_payment: payment
   });
   btn.classList.remove('loading');
 
@@ -178,6 +183,11 @@ $('checkoutForm').addEventListener('submit', async e => {
   if (mode === 'buy') clearBuyNow(); else Cart.clear();
   Cart.updateBadge();
 
+  if (payment === 'qr') {
+    retryItems = lines.map(l => ({ id: l.p.id, qty: l.qty }));
+    return startQr(orderId);
+  }
+
   const shipTo = shipType === 'other'
     ? { n: name, ph: phone, a: address }
     : { n: displayName(profile), ph: profile.phone, a: profile.address };
@@ -190,4 +200,114 @@ $('checkoutForm').addEventListener('submit', async e => {
   $('successBox').hidden = false;
   document.querySelector('.page-banner h1').textContent = 'Đặt hàng thành công';
   window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+});
+
+/* =========================================================
+   THANH TOÁN QR (SePay)
+   - place_order trả về id đơn; order_payment_status cho biết mã NC…, hạn, đã trả chưa.
+   - Hỏi lại mỗi 3 giây; đồng hồ đếm ngược theo giờ máy chủ (không phụ thuộc giờ máy khách).
+   ========================================================= */
+const PAY = window.APP_CONFIG.PAYMENT || {};
+let retryItems = null, qrPoll = null, qrTick = null, qrOrder = null, clockSkew = 0, polling = false;
+
+function qrImageUrl(amount, code) {
+  const q = new URLSearchParams({ acc: PAY.account, bank: PAY.bank, amount: String(Math.round(amount)), des: code });
+  return 'https://qr.sepay.vn/img?' + q.toString();
+}
+
+async function fetchPayStatus(id) {
+  const { data, error } = await sb.rpc('order_payment_status', { p_order_id: id });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] : data;
+}
+
+async function resumeQr(id) {
+  try {
+    const st = await fetchPayStatus(id);
+    if (!st || st.payment_method !== 'qr') { location.replace('/customer/'); return; }
+    const { data: items } = await sb.from('purchases').select('product_id, quantity').eq('order_id', id);
+    retryItems = (items || []).filter(i => i.product_id).map(i => ({ id: i.product_id, qty: i.quantity }));
+    startQr(id, st);
+  } catch (e) { showMsg(viError(e)); }
+}
+
+async function startQr(id, st) {
+  $('checkoutForm').hidden = true;
+  $('qrBox').hidden = false;
+  document.querySelector('.page-banner h1').textContent = t('Thanh toán chuyển khoản');
+  window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  $('qrOrderId').textContent = '#' + id;
+  $('qrBank').textContent = PAY.bank;
+  $('qrAcc').textContent = PAY.account;
+  $('qrHolder').textContent = PAY.holder;
+  const phone = window.APP_CONFIG.SITE.phone;
+  $('qrPhone').textContent = phone; $('qrPhone').href = 'tel:' + phone.replace(/\s+/g, '');
+
+  try { st = st || await fetchPayStatus(id); } catch (e) { showMsg(viError(e)); return; }
+  qrOrder = { id, ...st };
+  clockSkew = new Date(st.server_now).getTime() - Date.now();
+  $('qrImg').src = qrImageUrl(st.total_amount, st.pay_code);
+  $('qrAmount').textContent = formatVND(st.total_amount);
+  $('qrAmountRaw').textContent = String(Math.round(st.total_amount));
+  $('qrCode').textContent = st.pay_code;
+  applyPayState(st);
+  if (st.payment_status === 'unpaid' && st.status === 'pending') {
+    qrTick = setInterval(renderCountdown, 1000); renderCountdown();
+    qrPoll = setInterval(pollQr, 3000);
+  }
+}
+
+function renderCountdown() {
+  if (!qrOrder?.pay_expires_at) return;
+  const total = (PAY.qrMinutes || 5) * 60000;
+  const left = Math.max(0, new Date(qrOrder.pay_expires_at).getTime() - (Date.now() + clockSkew));
+  const m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000);
+  $('qrCountdown').textContent = `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  $('qrBar').style.transform = `scaleX(${Math.min(1, left / total)})`;
+  $('qrTimer').classList.toggle('urgent', left < 60000);
+  if (left <= 0) pollQr();      // hết giờ → hỏi máy chủ ngay để huỷ/nhận tiền
+}
+
+async function pollQr() {
+  if (!qrOrder || polling) return;
+  polling = true;
+  try {
+    const st = await fetchPayStatus(qrOrder.id);
+    if (st) { qrOrder = { ...qrOrder, ...st }; applyPayState(st); }
+  } catch { /* mạng chập chờn: thử lại lần sau */ }
+  polling = false;
+}
+
+function stopQr() { clearInterval(qrPoll); clearInterval(qrTick); qrPoll = qrTick = null; }
+
+function applyPayState(st) {
+  if (st.payment_status === 'paid' && st.status !== 'cancelled') {
+    stopQr();
+    $('qrBox').hidden = true;
+    $('orderId').textContent = '#' + qrOrder.id;
+    $('orderState').textContent = t('Đã thanh toán');
+    $('successShip').innerHTML = `<strong>${t('Thanh toán')}:</strong> ${t('Chuyển khoản QR')} · <strong>${t('Đã nhận')}:</strong> ${formatVND(st.total_amount)}`;
+    $('successBox').hidden = false;
+    document.querySelector('.page-banner h1').textContent = t('Đặt hàng thành công');
+  } else if (st.status === 'cancelled' || st.payment_status === 'refund_needed') {
+    stopQr();
+    $('qrTimer').hidden = true; $('qrStatus').hidden = true;
+    $('qrExpired').hidden = false;
+    $('qrRetry').hidden = !retryItems?.length;
+    document.querySelector('.qr-frame').classList.add('expired');
+  }
+}
+
+$('qrBox').addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) {
+    const text = $(c.dataset.copy).textContent.trim();
+    try { await navigator.clipboard.writeText(text); } catch { /* trình duyệt chặn: vẫn hiện "Đã chép" để khách tự chọn */ }
+    const old = c.textContent; c.textContent = t('Đã chép'); c.classList.add('done');
+    setTimeout(() => { c.textContent = old; c.classList.remove('done'); }, 1400);
+  }
+  if (e.target.closest('#qrRetry') && retryItems?.length) {
+    retryItems.forEach(it => Cart.add(it.id, it.qty));
+    location.href = '/checkout/';
+  }
 });

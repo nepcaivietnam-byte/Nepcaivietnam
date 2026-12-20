@@ -86,12 +86,12 @@
                 <span class="option-desc">Trả tiền mặt cho nhân viên giao hàng</span>
               </span>
             </label>
-            <label class="option is-disabled" aria-disabled="true">
-              <input type="radio" name="payment" value="qr" disabled>
+            <label class="option">
+              <input type="radio" name="payment" value="qr">
               <span class="dot" aria-hidden="true"></span>
               <span class="option-body">
-                <strong>Chuyển khoản qua mã QR <span class="soon">Sắp ra mắt</span></strong>
-                <span class="option-desc">Quét mã bằng app ngân hàng</span>
+                <strong>Chuyển khoản qua mã QR</strong>
+                <span class="option-desc">Quét mã bằng app ngân hàng — đơn được xác nhận tự động khi nhận tiền</span>
               </span>
             </label>
           </fieldset>
@@ -118,11 +118,48 @@
         </aside>
       </form>
 
+      <!-- QUÉT MÃ QR -->
+      <div class="container qr-pay" id="qrBox" hidden>
+        <div class="qr-card">
+          <div class="qr-left">
+            <p class="qr-eyebrow">Mã đơn <strong id="qrOrderId"></strong></p>
+            <h2>Quét mã để thanh toán</h2>
+            <div class="qr-frame">
+              <img id="qrImg" alt="Mã QR chuyển khoản" width="280" height="280">
+            </div>
+            <p class="qr-hint">Mở app ngân hàng → Quét mã QR. Số tiền và nội dung đã được điền sẵn.</p>
+          </div>
+          <div class="qr-right">
+            <dl class="qr-info">
+              <dt>Ngân hàng</dt><dd id="qrBank" data-no-i18n></dd>
+              <dt>Số tài khoản</dt><dd><span id="qrAcc" data-no-i18n></span> <button type="button" class="copy-btn" data-copy="qrAcc">Sao chép</button></dd>
+              <dt>Chủ tài khoản</dt><dd id="qrHolder" data-no-i18n></dd>
+              <dt>Số tiền</dt><dd><strong id="qrAmount" class="qr-amount"></strong> <button type="button" class="copy-btn" data-copy="qrAmountRaw">Sao chép</button><span id="qrAmountRaw" hidden></span></dd>
+              <dt>Nội dung</dt><dd><strong id="qrCode" class="qr-code" data-no-i18n></strong> <button type="button" class="copy-btn" data-copy="qrCode">Sao chép</button></dd>
+            </dl>
+            <p class="qr-warn">Vui lòng giữ nguyên <strong>nội dung chuyển khoản</strong> để hệ thống tự nhận tiền.</p>
+            <div class="qr-timer" id="qrTimer">
+              <div class="qr-timer-row"><span>Mã hết hạn sau</span><strong id="qrCountdown">05:00</strong></div>
+              <div class="qr-bar"><i id="qrBar"></i></div>
+            </div>
+            <p class="qr-status" id="qrStatus" role="status"><span class="qr-spin" aria-hidden="true"></span>Đang chờ thanh toán… Trang sẽ tự cập nhật khi nhận được tiền.</p>
+            <div class="qr-expired" id="qrExpired" hidden>
+              <p><strong>Đơn đã hết thời gian thanh toán và được huỷ tự động.</strong></p>
+              <p>Nếu bạn đã chuyển khoản, đừng lo — hệ thống vẫn ghi nhận và shop sẽ mở lại đơn hoặc hoàn tiền. Cần hỗ trợ, hãy gọi <a id="qrPhone" href="#"></a>.</p>
+              <div class="success-actions">
+                <button type="button" class="btn" id="qrRetry">Đặt lại đơn này</button>
+                <a class="btn btn-outline" href="/customer/">Xem đơn hàng của tôi</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- ĐẶT HÀNG THÀNH CÔNG -->
       <div class="container success" id="successBox" hidden>
         <span class="success-icon">✦</span>
         <h2>Cảm ơn bạn đã đặt hàng!</h2>
-        <p>Mã đơn hàng: <strong id="orderId"></strong> · Trạng thái: <strong>Đang xử lý</strong></p>
+        <p>Mã đơn hàng: <strong id="orderId"></strong> · Trạng thái: <strong id="orderState">Đang xử lý</strong></p>
         <div class="success-card" id="successShip"></div>
         <div class="success-actions">
           <a class="btn" href="/customer/">Xem đơn hàng của tôi</a>

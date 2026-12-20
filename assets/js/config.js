@@ -28,5 +28,13 @@ window.APP_CONFIG = {
     tiktok: 'https://www.tiktok.com/@nepcaivietnam',
     zalo: 'https://zalo.me/0913582134',
     address: 'Việt Nam'
+  },
+
+  // Chuyển khoản QR (SePay). Đổi tài khoản nhận tiền thì sửa ở đây VÀ trong cài đặt SePay.
+  PAYMENT: {
+    bank: 'TPBank',            // mã ngân hàng theo SePay
+    account: '86883378888',
+    holder: 'HA DIEU THI',
+    qrMinutes: 5               // phải khớp "interval '5 minutes'" trong supabase/06_thanh_toan_qr.sql
   }
 };

@@ -50,7 +50,7 @@ async function loadOrders() {
 
   const { data, error } = await sb
     .from('orders')
-    .select('id, total_amount, status, created_at, ship_type, ship_name, ship_phone, ship_address, payment_method, purchases(product_name, quantity, unit_price, products(name, translations))')
+    .select('id, total_amount, status, created_at, ship_type, ship_name, ship_phone, ship_address, payment_method, payment_status, pay_expires_at, purchases(product_name, quantity, unit_price, products(name, translations))')
     .eq('customer_id', Auth.user.id)
     .order('created_at', { ascending: false });
 
@@ -77,8 +77,11 @@ async function loadOrders() {
         <span class="oid">#${o.id}</span>
         <span class="date">${formatDate(o.created_at)}</span>
         <span class="status ${o.status}">${statusText[o.status] || o.status}</span>
+        ${payBadge(o)}
         <span class="total">${formatVND(o.total_amount)}</span>
       </header>
+      ${o.payment_method === 'qr' && o.payment_status === 'unpaid' && o.status === 'pending' && new Date(o.pay_expires_at) > new Date()
+        ? `<p class="order-pay"><a class="btn btn-sm" href="/checkout/?pay=${o.id}">Thanh toán ngay</a></p>` : ''}
       ${o.ship_address ? `<p class="order-ship">Giao đến: <strong>${escapeHtml(o.ship_name || '')}</strong> · ${escapeHtml(o.ship_phone || '')} — ${escapeHtml(o.ship_address)} · ${o.payment_method === 'qr' ? 'Chuyển khoản QR' : 'COD'}</p>` : ''}
       <div class="order-items">
         ${o.purchases.map(it => `
@@ -89,6 +92,13 @@ async function loadOrders() {
           </div>`).join('')}
       </div>
     </article>`).join('');
+}
+
+function payBadge(o) {
+  if (o.payment_method !== 'qr') return '';
+  const m = { paid: ['paid', 'Đã thanh toán'], refund_needed: ['refund', 'Cần hoàn tiền'] }[o.payment_status]
+    || (o.status === 'cancelled' ? null : ['unpaid', 'Chờ thanh toán']);
+  return m ? `<span class="pay-badge ${m[0]}">${m[1]}</span>` : '';
 }
 
 /* ---------- Hồ sơ ---------- */
