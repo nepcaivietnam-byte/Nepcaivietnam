@@ -6,8 +6,8 @@
 VIEWS.banners = { title: 'Banner trang chủ', eyebrow: 'Giao diện', el: 'banners', load: loadBanners };
 let banners = [];
 const LINK_OPTIONS = [
-  ['', '— Không gắn link —'], ['tap-pham/index.html', 'Trang Tập phẩm'], ['tram-cai/index.html', 'Trang Trâm cài'],
-  ['ve-nep/index.html', 'Trang Về Nếp'], ['goc-nep/index.html', 'Trang Góc Nếp']
+  ['', '— Không gắn link —'], ['tap-pham/', 'Trang Tập phẩm'], ['tram-cai/', 'Trang Trâm cài'],
+  ['ve-nep/', 'Trang Về Nếp'], ['goc-nep/', 'Trang Góc Nếp']
 ];
 
 function setupBanners() {
@@ -66,6 +66,7 @@ function renderBanners() {
   const active = banners.filter(b => b.is_active).length;
   list.innerHTML = `<p class="muted banner-count">${banners.length} banner · ${active} đang hiển thị${active > 1 ? ' · tự chuyển sau mỗi 6 giây' : ''}</p>` +
     banners.map((b, i) => {
+      if (b.link) b.link = b.link.replace(/(^|\/)index\.html$/, '$1');   // link cũ "x/index.html" → "x/"
       const custom = b.link && !LINK_OPTIONS.some(o => o[0] === b.link);
       return `
       <article class="banner-card card ${b.is_active ? '' : 'off'}">

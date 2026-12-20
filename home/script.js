@@ -24,7 +24,7 @@ async function loadSlides() {
     const href = siteLink(b.link);
     const cap = b.title ? `
       <div class="slide-caption">
-        <img class="cap-logo" src="../assets/images/brand/logo-full.png" alt="" width="260" height="217">
+        <img class="cap-logo" src="/assets/images/brand/logo-full.png" alt="" width="260" height="217">
         <h2>${escapeHtml(b.title)}</h2>
         ${href ? `<a class="btn" href="${escapeHtml(href)}" tabindex="${i ? -1 : 0}">Khám phá ngay</a>` : ''}
       </div>` : '';

@@ -44,7 +44,7 @@ function renderSummary() {
       <div class="cart-empty" style="grid-column:1/-1;text-align:center;padding:60px 0">
         <h2 style="font-size:2.2rem;font-weight:400;margin-bottom:12px">Chưa có sản phẩm để thanh toán</h2>
         <p style="color:var(--muted);margin-bottom:26px">Hãy chọn một chiếc trâm cài bạn thích nhé.</p>
-        <a class="btn" href="../tram-cai/index.html">Đến cửa hàng</a>
+        <a class="btn" href="/tram-cai/">Đến cửa hàng</a>
       </div>`;
     return;
   }
@@ -108,7 +108,7 @@ function setupAddress() {
     $('saveDefaultWrap').querySelector('span').textContent = 'Đặt địa chỉ này làm mặc định cho lần sau';
   } else {
     // Hồ sơ chưa có địa chỉ → khoá lựa chọn mặc định, chuyển sang "Địa chỉ khác"
-    $('defaultAddr').innerHTML = `Bạn chưa lưu số điện thoại / địa chỉ trong hồ sơ. <a href="../customer/index.html#profile">Cập nhật hồ sơ</a>`;
+    $('defaultAddr').innerHTML = `Bạn chưa lưu số điện thoại / địa chỉ trong hồ sơ. <a href="/customer/#profile">Cập nhật hồ sơ</a>`;
     def.disabled = true;
     $('optDefault').classList.add('is-disabled');
     other.checked = true;

@@ -69,7 +69,7 @@ async function loadDashboard() {
   const p = post.data;
   $('latestPost').innerHTML = p ? `
     <div class="card-head row"><h2>Bài viết mới nhất</h2><button class="link-btn" data-go="${p.section}">Quản lý →</button></div>
-    <a class="lp" href="../bai-viet/index.html?id=${p.id}" target="_blank" rel="noopener">
+    <a class="lp" href="/bai-viet/?id=${p.id}" target="_blank" rel="noopener">
       <img src="${imageUrl(p.cover_path)}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'">
       <div>
         <span class="chip-mini">${p.section === 've-nep' ? 'Về Nếp' : escapeHtml(POST_CATEGORIES[p.category] || 'Góc Nếp')}</span>

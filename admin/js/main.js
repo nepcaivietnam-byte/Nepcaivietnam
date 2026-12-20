@@ -5,7 +5,7 @@
   const p = await Auth.require('admin');
   if (!p) return;
 
-  $('brand').innerHTML = `<img src="../assets/images/brand/logo-wordmark-cream.png" alt="${escapeHtml(CFG.SITE.name)}" width="170" height="54"><small>Quản trị</small>`;
+  $('brand').innerHTML = `<img src="/assets/images/brand/logo-wordmark-cream.png" alt="${escapeHtml(CFG.SITE.name)}" width="170" height="54"><small>Quản trị</small>`;
   $('meAvatar').textContent = initials(p.full_name, p.email);
   $('meName').textContent = displayName(p);
   $('meEmail').textContent = p.email;

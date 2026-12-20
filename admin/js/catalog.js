@@ -41,7 +41,7 @@ async function loadCollections() {
         <div class="cc-meta"><span>${count(c.id)} sản phẩm</span><span>Thứ tự: ${c.sort_order}</span></div>
       </div>
       <div class="cc-actions">
-        <a class="icon-action" href="../tap-pham-chi-tiet/index.html?id=${c.id}" target="_blank" rel="noopener" title="Xem trên web">↗</a>
+        <a class="icon-action" href="/tap-pham-chi-tiet/?id=${c.id}" target="_blank" rel="noopener" title="Xem trên web">↗</a>
         <button class="icon-action" data-edit="${c.id}" title="Sửa">${EDIT_SVG}</button>
         <button class="icon-action del" data-del="${c.id}" title="Xoá">${icon('trash')}</button>
       </div>
@@ -183,7 +183,7 @@ function renderProductTable(intro) {
       <td class="num">${formatVND(p.price)}</td>
       <td class="num"><span class="stock-pill ${p.stock <= 0 ? 'out' : p.stock <= 3 ? 'low' : ''}">${p.stock}</span></td>
       <td class="actions">
-        <a class="icon-action" href="../product/index.html?id=${p.id}" target="_blank" rel="noopener" title="Xem trên web">↗</a>
+        <a class="icon-action" href="/product/?id=${p.id}" target="_blank" rel="noopener" title="Xem trên web">↗</a>
         <button class="icon-action" data-edit="${p.id}" title="Sửa">${EDIT_SVG}</button>
         <button class="icon-action del" data-del="${p.id}" title="Xoá">${icon('trash')}</button>
       </td>

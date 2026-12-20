@@ -1,10 +1,11 @@
 /* Đăng ký khách hàng mới. Trigger handle_new_user trong Supabase tự tạo dòng ở bảng customers. */
 const params = new URLSearchParams(location.search);
 const nextRaw = params.get('next') || '';
-const next = /^[a-z-]+\/index\.html$/.test(nextRaw) && nextRaw !== 'admin/index.html' ? '../' + nextRaw : '../customer/index.html';
+const nextM = nextRaw.match(/^([a-z-]+)(\/(index\.html)?)?$/);
+const next = nextM && nextM[1] !== 'admin' ? `/${nextM[1]}/` : '/customer/';
 
 document.getElementById('brandLogo').innerHTML =
-  `<img src="../assets/images/brand/logo-wordmark-cream.png" alt="${escapeHtml(CFG.SITE.name)}" width="189" height="60">`;
+  `<img src="/assets/images/brand/logo-wordmark-cream.png" alt="${escapeHtml(CFG.SITE.name)}" width="189" height="60">`;
 if (nextRaw) document.getElementById('loginLink').href += '?next=' + encodeURIComponent(nextRaw);
 
 Auth.load().then(p => { if (p) location.replace(Auth.homeFor(p)); });

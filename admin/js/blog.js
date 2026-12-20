@@ -43,8 +43,8 @@ async function loadPosts(section) {
   const ve = postSection === 've-nep';
   $('postHead').innerHTML = `<tr><th>Ảnh bìa</th><th>Tiêu đề</th>${ve ? '<th class="num">Thứ tự</th>' : '<th>Chủ đề</th>'}<th>Ngày đăng</th><th>Trạng thái</th><th></th></tr>`;
   $('blogHint').innerHTML = ve
-    ? 'Các bài Về Nếp hiển thị nối tiếp nhau trên trang <a href="../ve-nep/index.html" target="_blank" rel="noopener">Về Nếp ↗</a> theo số thứ tự (nhỏ trước). Bài đầu tiên cũng hiện ở mục “Về Nếp” trên trang chủ.'
-    : 'Bài Góc Nếp hiển thị ở trang <a href="../goc-nep/index.html" target="_blank" rel="noopener">Góc Nếp ↗</a> (mới nhất trước); 3 bài mới nhất hiện ở trang chủ.';
+    ? 'Các bài Về Nếp hiển thị nối tiếp nhau trên trang <a href="/ve-nep/" target="_blank" rel="noopener">Về Nếp ↗</a> theo số thứ tự (nhỏ trước). Bài đầu tiên cũng hiện ở mục “Về Nếp” trên trang chủ.'
+    : 'Bài Góc Nếp hiển thị ở trang <a href="/goc-nep/" target="_blank" rel="noopener">Góc Nếp ↗</a> (mới nhất trước); 3 bài mới nhất hiện ở trang chủ.';
   $('postBody').innerHTML = rowSkeleton(6, 3);
   const { data, error } = await sb.from('posts').select('*').eq('section', postSection)
     .order(ve ? 'sort_order' : 'published_at', { ascending: ve }).order('id');
@@ -71,7 +71,7 @@ function renderPosts(intro) {
       <td>${formatDate(p.published_at)}</td>
       <td><button class="pub-toggle ${p.is_published ? 'on' : ''}" data-pub="${p.id}" title="Bấm để ${p.is_published ? 'ẩn' : 'đăng'}">${p.is_published ? 'Đã đăng' : 'Bản nháp'}</button></td>
       <td class="actions">
-        <a class="icon-action" href="../bai-viet/index.html?id=${p.id}" target="_blank" rel="noopener" title="Xem trên web">↗</a>
+        <a class="icon-action" href="/bai-viet/?id=${p.id}" target="_blank" rel="noopener" title="Xem trên web">↗</a>
         <button class="icon-action" data-edit="${p.id}" title="Sửa">${EDIT_SVG}</button>
         <button class="icon-action del" data-del="${p.id}" title="Xoá">${icon('trash')}</button>
       </td>

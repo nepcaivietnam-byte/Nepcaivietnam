@@ -1,5 +1,5 @@
 /* =========================================================
-   CHI TIẾT SẢN PHẨM: ../product/index.html?id=<uuid>
+   CHI TIẾT SẢN PHẨM: /product/?id=<uuid>
    Ảnh chính + ảnh phụ (product_images) · 4 tab · sản phẩm liên quan · khối bộ sưu tập
    ========================================================= */
 const DEFAULT_TABS = {
@@ -15,7 +15,7 @@ let P = null;
   const id = new URLSearchParams(location.search).get('id');
   const pd = document.getElementById('pd');
   const notFound = () => {
-    pd.innerHTML = `<div class="not-found"><h1>Không tìm thấy sản phẩm</h1><a class="btn" href="../tram-cai/index.html">Xem tất cả trâm cài</a></div>`;
+    pd.innerHTML = `<div class="not-found"><h1>Không tìm thấy sản phẩm</h1><a class="btn" href="/tram-cai/">Xem tất cả trâm cài</a></div>`;
     document.getElementById('crumbs').innerHTML = '';
   };
   if (!id) return notFound();
@@ -29,9 +29,9 @@ let P = null;
   document.title = `${p.name} | Nếp Cài`;
   const col = p.collections;
 
-  document.getElementById('crumbs').innerHTML = `<a href="../home/index.html">Trang chủ</a>${icon('chevron')}` +
-    (col ? `<a href="../tap-pham/index.html">Tập phẩm</a>${icon('chevron')}<a href="${collectionHref(col.id)}">${escapeHtml(col.name)}</a>`
-         : `<a href="../tram-cai/index.html">Trâm cài</a>`) + `${icon('chevron')}<span>${escapeHtml(p.name)}</span>`;
+  document.getElementById('crumbs').innerHTML = `<a href="/">Trang chủ</a>${icon('chevron')}` +
+    (col ? `<a href="/tap-pham/">Tập phẩm</a>${icon('chevron')}<a href="${collectionHref(col.id)}">${escapeHtml(col.name)}</a>`
+         : `<a href="/tram-cai/">Trâm cài</a>`) + `${icon('chevron')}<span>${escapeHtml(p.name)}</span>`;
 
   const photos = [p.image_path, ...(imgs || []).map(i => i.image_path)].filter(Boolean);
   if (!photos.length) photos.push(null);

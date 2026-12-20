@@ -66,7 +66,7 @@ async function loadOrders() {
     <div class="stat"><span>Tổng chi tiêu</span><strong>${formatVND(spent)}</strong></div>`;
 
   if (!orders.length) {
-    list.innerHTML = `<p class="empty-state">Bạn chưa có đơn hàng nào.<br><a href="../tram-cai/index.html">Bắt đầu mua sắm</a></p>`;
+    list.innerHTML = `<p class="empty-state">Bạn chưa có đơn hàng nào.<br><a href="/tram-cai/">Bắt đầu mua sắm</a></p>`;
     return;
   }
 

@@ -1,16 +1,17 @@
 /* Đăng nhập: admin -> trang admin, khách hàng -> trang khách hàng */
 const params = new URLSearchParams(location.search);
-// Chỉ cho phép quay lại các trang nội bộ dạng "ten-folder/index.html"
+// Chỉ cho phép quay lại trang nội bộ: "customer", "customer/" hoặc kiểu cũ "customer/index.html"
 const nextRaw = params.get('next') || '';
-const next = /^[a-z-]+\/index\.html$/.test(nextRaw) ? '../' + nextRaw : null;
+const nextM = nextRaw.match(/^([a-z-]+)(\/(index\.html)?)?$/);
+const next = nextM && nextM[1] !== 'admin' ? `/${nextM[1]}/` : null;
 
 document.getElementById('brandLogo').innerHTML =
-  `<img src="../assets/images/brand/logo-wordmark-cream.png" alt="${escapeHtml(CFG.SITE.name)}" width="189" height="60">`;
+  `<img src="/assets/images/brand/logo-wordmark-cream.png" alt="${escapeHtml(CFG.SITE.name)}" width="189" height="60">`;
 if (nextRaw) document.getElementById('registerLink').href += '?next=' + encodeURIComponent(nextRaw);
 
 function goByRole(p) {
-  if (p?.role === 'admin') location.replace('../admin/index.html');
-  else location.replace(next && next !== '../admin/index.html' ? next : '../customer/index.html');
+  if (p?.role === 'admin') location.replace('/admin/');
+  else location.replace(next || '/customer/');
 }
 
 // Đã đăng nhập rồi thì chuyển luôn

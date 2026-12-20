@@ -4,7 +4,7 @@
   const id = new URLSearchParams(location.search).get('id');
   const page = document.getElementById('page');
   const notFound = () => {
-    page.innerHTML = `<div class="container not-found"><h1>Không tìm thấy tập phẩm</h1><a class="btn" href="../tap-pham/index.html">Xem tất cả tập phẩm</a></div>`;
+    page.innerHTML = `<div class="container not-found"><h1>Không tìm thấy tập phẩm</h1><a class="btn" href="/tap-pham/">Xem tất cả tập phẩm</a></div>`;
   };
   if (!id) return notFound();
   const { data: c } = await sb.from('collections').select('*').eq('id', id).maybeSingle();
@@ -28,7 +28,7 @@
       </div>
     </section>
     <div class="container"><nav class="crumbs" aria-label="Đường dẫn">
-      <a href="../home/index.html">Trang chủ</a>${icon('chevron')}<a href="../tap-pham/index.html">Tập phẩm</a>${icon('chevron')}<span>${escapeHtml(c.name)}</span>
+      <a href="/">Trang chủ</a>${icon('chevron')}<a href="/tap-pham/">Tập phẩm</a>${icon('chevron')}<span>${escapeHtml(c.name)}</span>
     </nav></div>
 
     <section class="meaning">
@@ -53,7 +53,7 @@
           <span class="ornament" data-lotus><i></i><i></i></span>
           <p class="q">“${escapeHtml(c.name)}”</p>
           <p>Gửi trọn nét Việt trong từng khoảnh khắc của Nương.</p>
-          <a class="btn" href="../tram-cai/index.html?collection=${encodeURIComponent(c.id)}">Khám phá ngay</a>
+          <a class="btn" href="/tram-cai/?collection=${encodeURIComponent(c.id)}">Khám phá ngay</a>
         </div>
       </div>
     </section>`;

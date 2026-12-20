@@ -6,7 +6,7 @@ const CFG = window.APP_CONFIG;
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
 const BUCKET = 'product-images';
 const CART_KEY = 'tram_cart_v1';
-const PLACEHOLDER_IMG = '../assets/images/placeholder.svg';
+const PLACEHOLDER_IMG = '/assets/images/placeholder.svg';
 
 /* ---------- Icons (SVG nét mảnh) ---------- */
 const ICON_PATHS = {
@@ -49,7 +49,7 @@ function formatDate(d) {
 function imageUrl(path) {
   if (!path) return PLACEHOLDER_IMG;
   if (/^https?:\/\//i.test(path)) return path;
-  if (/^assets\//.test(path)) return '../' + path;   // ảnh có sẵn trong web (dữ liệu mẫu)
+  if (/^assets\//.test(path)) return '/' + path;   // ảnh có sẵn trong web (dữ liệu mẫu)
   return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 function initials(name, email) {
@@ -139,18 +139,18 @@ const Auth = {
     }
     return this.profile;
   },
-  homeFor(p) { return p?.role === 'admin' ? '../admin/index.html' : '../customer/index.html'; },
+  homeFor(p) { return p?.role === 'admin' ? '/admin/' : '/customer/'; },
   async logout() {
     await sb.auth.signOut();
-    location.href = '../home/index.html';
+    location.href = '/';
   },
   // Dùng ở trang cần đăng nhập. role: 'customer' | 'admin' | 'any'
   async require(role = 'any') {
     const p = await this.load();
-    const here = location.pathname.split('/').filter(Boolean).slice(-2).join('/');
-    if (!p) { location.replace('../login/index.html?next=' + encodeURIComponent(here)); return null; }
-    if (role === 'admin' && p.role !== 'admin') { location.replace('../customer/index.html'); return null; }
-    if (role === 'customer' && p.role === 'admin') { location.replace('../admin/index.html'); return null; }
+    const here = location.pathname.split('/').filter(seg => seg && !seg.endsWith('.html'))[0] || '';   // vd "customer"
+    if (!p) { location.replace('/login/?next=' + encodeURIComponent(here)); return null; }
+    if (role === 'admin' && p.role !== 'admin') { location.replace('/customer/'); return null; }
+    if (role === 'customer' && p.role === 'admin') { location.replace('/admin/'); return null; }
     return p;
   }
 };
@@ -195,11 +195,16 @@ function richText(text) {
 
 const PRODUCT_CATEGORIES = { 'tram-cai': 'Trâm cài', 'vong-tram': 'Vòng trâm', 'cay-tram': 'Cây trâm' };
 const POST_CATEGORIES = { 'van-hoa': 'Văn hoá Việt', 'thu-cong': 'Thủ công đất sét', 'lam-dep': 'Làm đẹp cùng Nếp', 'cam-hung': 'Cảm hứng từ Nếp' };
-const collectionHref = id => `../tap-pham-chi-tiet/index.html?id=${encodeURIComponent(id)}`;
-const productHref = id => `../product/index.html?id=${encodeURIComponent(id)}`;
-const postHref = id => `../bai-viet/index.html?id=${encodeURIComponent(id)}`;
-/* link lưu trong DB dạng "tram-cai/index.html" → thêm "../" để đi đúng chỗ */
-const siteLink = l => !l ? '' : /^(https?:|mailto:|tel:|#|\.\.\/)/i.test(l) ? l : '../' + l.replace(/^\/+/, '');
+const collectionHref = id => `/tap-pham-chi-tiet/?id=${encodeURIComponent(id)}`;
+const productHref = id => `/product/?id=${encodeURIComponent(id)}`;
+const postHref = id => `/bai-viet/?id=${encodeURIComponent(id)}`;
+/* Link lưu trong DB dạng "tram-cai/" hoặc kiểu cũ "tram-cai/index.html" → "/tram-cai/" */
+const siteLink = l => {
+  if (!l) return '';
+  if (/^(https?:|mailto:|tel:|#)/i.test(l)) return l;
+  const p = '/' + l.replace(/^(\.\.\/)+|^\/+/g, '').replace(/(^|\/)index\.html(?=$|[?#])/, '$1');
+  return p.replace(/^\/home\/(?=$|[?#])/, '/');
+};
 
 /* ---------- Header / Footer ---------- */
 const Layout = {
@@ -219,8 +224,8 @@ const Layout = {
     const el = document.getElementById('site-header');
     if (!el) return;
     const s = CFG.SITE;
-    const left = [['home', 'Trang chủ', '../home/index.html'], ['tap-pham', 'Tập phẩm', '../tap-pham/index.html'], ['tram-cai', 'Trâm cài', '../tram-cai/index.html']];
-    const right = [['ve-nep', 'Về Nếp', '../ve-nep/index.html'], ['goc-nep', 'Góc Nếp', '../goc-nep/index.html'], ['lien-he', 'Liên hệ', '#lien-he']];
+    const left = [['home', 'Trang chủ', '/'], ['tap-pham', 'Tập phẩm', '/tap-pham/'], ['tram-cai', 'Trâm cài', '/tram-cai/']];
+    const right = [['ve-nep', 'Về Nếp', '/ve-nep/'], ['goc-nep', 'Góc Nếp', '/goc-nep/'], ['lien-he', 'Liên hệ', '#lien-he']];
     const link = ([k, t, h]) => `<a href="${h}" class="${k === active ? 'active' : ''}">${t}</a>`;
     const msgs = s.announcements || [s.tagline];
     el.outerHTML = `
@@ -231,14 +236,14 @@ const Layout = {
         <div class="container header-inner">
           <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Mở menu" aria-expanded="false">${icon('menu')}</button>
           <nav class="main-nav nav-left" aria-label="Menu chính">${left.map(link).join('')}</nav>
-          <a class="logo logo-img" href="../home/index.html" aria-label="${escapeHtml(s.name)} — Trang chủ">
-            <img src="../assets/images/brand/logo-wordmark.png" alt="${escapeHtml(s.name)}" width="189" height="60">
+          <a class="logo logo-img" href="/" aria-label="${escapeHtml(s.name)} — Trang chủ">
+            <img src="/assets/images/brand/logo-wordmark.png" alt="${escapeHtml(s.name)}" width="189" height="60">
           </a>
           <nav class="main-nav nav-right" aria-label="Menu phụ">${right.map(link).join('')}</nav>
           <div class="header-actions">
             <button class="icon-btn" type="button" id="searchToggle" aria-label="Tìm kiếm" aria-expanded="false">${icon('search')}</button>
             <div id="accountSlot"></div>
-            <a class="icon-btn" href="../cart/index.html" aria-label="Giỏ hàng" title="Giỏ hàng">
+            <a class="icon-btn" href="/cart/" aria-label="Giỏ hàng" title="Giỏ hàng">
               ${icon('bag')}<span class="badge" data-cart-count data-count="0">0</span>
             </a>
           </div>
@@ -278,7 +283,7 @@ const Layout = {
     document.getElementById('searchForm').addEventListener('submit', e => {
       e.preventDefault();
       const q = input.value.trim();
-      if (q) location.href = '../tram-cai/index.html?q=' + encodeURIComponent(q);
+      if (q) location.href = '/tram-cai/?q=' + encodeURIComponent(q);
     });
     let t, last = '';
     input.addEventListener('input', () => {
@@ -292,7 +297,7 @@ const Layout = {
         if (input.value.trim() !== q) return;
         results.innerHTML = (data && data.length)
           ? data.map(p => `<a class="search-hit" href="${productHref(p.id)}"><img src="${imageUrl(p.image_path)}" alt=""><span>${escapeHtml(p.name)}</span><em>${formatVND(p.price)}</em></a>`).join('')
-            + `<a class="search-all link-line" href="../tram-cai/index.html?q=${encodeURIComponent(q)}">Xem tất cả kết quả</a>`
+            + `<a class="search-all link-line" href="/tram-cai/?q=${encodeURIComponent(q)}">Xem tất cả kết quả</a>`
           : `<p class="search-empty">Không tìm thấy sản phẩm cho “${escapeHtml(q)}”.</p>`;
       }, 220);
     });
@@ -307,12 +312,12 @@ const Layout = {
     const slot = document.getElementById('accountSlot');
     if (!slot) return;
     if (!p) {
-      slot.innerHTML = `<a class="icon-btn" href="../login/index.html" aria-label="Đăng nhập" title="Đăng nhập">${icon('user')}</a>`;
+      slot.innerHTML = `<a class="icon-btn" href="/login/" aria-label="Đăng nhập" title="Đăng nhập">${icon('user')}</a>`;
       return;
     }
     const mainLink = p.role === 'admin'
-      ? `<a href="../admin/index.html">Trang quản trị ${icon('arrow')}</a>`
-      : `<a href="../customer/index.html">Tài khoản của tôi ${icon('arrow')}</a>`;
+      ? `<a href="/admin/">Trang quản trị ${icon('arrow')}</a>`
+      : `<a href="/customer/">Tài khoản của tôi ${icon('arrow')}</a>`;
     slot.innerHTML = `
       <div class="account" id="account">
         <button class="avatar" type="button" aria-haspopup="true" aria-label="Tài khoản">${escapeHtml(initials(p.full_name, p.email))}</button>
@@ -323,7 +328,7 @@ const Layout = {
               <span>${escapeHtml(p.email)}</span>
             </div>
             ${mainLink}
-            <a href="../cart/index.html">Giỏ hàng <span class="pill" data-cart-count>${Cart.count()}</span></a>
+            <a href="/cart/">Giỏ hàng <span class="pill" data-cart-count>${Cart.count()}</span></a>
             <button class="logout" type="button" id="logoutBtn">Đăng xuất ${icon('logout')}</button>
           </div>
         </div>
@@ -375,22 +380,22 @@ const Layout = {
         <div class="container">
           <div class="footer-grid">
             <div class="footer-brand">
-              <a class="footer-logo" href="../home/index.html" aria-label="${escapeHtml(s.name)}">
-                <img src="../assets/images/brand/logo-full-cream.png" alt="${escapeHtml(s.name)} — ${escapeHtml(s.tagline)}" width="220" height="184" loading="lazy">
+              <a class="footer-logo" href="/" aria-label="${escapeHtml(s.name)}">
+                <img src="/assets/images/brand/logo-full-cream.png" alt="${escapeHtml(s.name)} — ${escapeHtml(s.tagline)}" width="220" height="184" loading="lazy">
               </a>
             </div>
             <div class="footer-col">
               ${ornament()}
               <h4>Chính sách</h4>
-              <a href="../chinh-sach/index.html#mua-hang">Chính sách mua hàng</a>
-              <a href="../chinh-sach/index.html#doi-tra">Chính sách đổi trả</a>
+              <a href="/chinh-sach/#mua-hang">Chính sách mua hàng</a>
+              <a href="/chinh-sach/#doi-tra">Chính sách đổi trả</a>
             </div>
             <div class="footer-col">
               ${ornament()}
               <h4>Hỗ trợ</h4>
-              <a href="../chinh-sach/index.html#su-dung">Hướng dẫn sử dụng</a>
-              <a href="../chinh-sach/index.html#bao-quan">Hướng dẫn bảo quản</a>
-              <a href="../chinh-sach/index.html#thong-tin-lien-he">Liên hệ</a>
+              <a href="/chinh-sach/#su-dung">Hướng dẫn sử dụng</a>
+              <a href="/chinh-sach/#bao-quan">Hướng dẫn bảo quản</a>
+              <a href="/chinh-sach/#thong-tin-lien-he">Liên hệ</a>
             </div>
             <div class="footer-col">
               ${ornament()}
@@ -475,7 +480,7 @@ function productCardHTML(p, i = 0) {
   const out = p.stock <= 0;
   const tag = out ? '<span class="product-tag soldout">Hết hàng</span>'
     : p.stock <= 3 ? '<span class="product-tag">Sắp hết</span>' : '';
-  const href = `../product/index.html?id=${encodeURIComponent(p.id)}`;
+  const href = `/product/?id=${encodeURIComponent(p.id)}`;
   return `
     <article class="product-card reveal" style="--d:${i % 4}">
       <div class="product-media">
@@ -515,7 +520,7 @@ function postCardHTML(p, i = 0) {
 const BUYNOW_KEY = 'nepcai_buynow';
 function buyNow(id, qty = 1) {
   try { sessionStorage.setItem(BUYNOW_KEY, JSON.stringify({ id, qty })); } catch { /* bỏ qua */ }
-  location.href = '../checkout/index.html?mode=buy';
+  location.href = '/checkout/?mode=buy';
 }
 function getBuyNow() {
   try { return JSON.parse(sessionStorage.getItem(BUYNOW_KEY)); } catch { return null; }

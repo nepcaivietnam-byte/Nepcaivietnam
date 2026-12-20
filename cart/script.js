@@ -39,7 +39,7 @@ function render() {
       <div class="cart-empty">
         <h2>Giỏ hàng đang trống</h2>
         <p>Hãy chọn cho mình một chiếc trâm cài thật xinh nhé.</p>
-        <a class="btn" href="../tram-cai/index.html">Đến cửa hàng</a>
+        <a class="btn" href="/tram-cai/">Đến cửa hàng</a>
       </div>`;
     return;
   }
@@ -60,7 +60,7 @@ function render() {
     let warn = '';
     if (p.stock <= 0) { warn = 'Sản phẩm đã hết hàng, vui lòng xoá khỏi giỏ.'; hasProblem = true; }
     else if (it.qty > p.stock) { warn = `Chỉ còn ${p.stock} chiếc trong kho.`; hasProblem = true; }
-    const href = `../product/index.html?id=${encodeURIComponent(p.id)}`;
+    const href = `/product/?id=${encodeURIComponent(p.id)}`;
     return `
       <div class="cart-row" data-id="${escapeHtml(p.id)}">
         <a class="cart-thumb" href="${href}"><img src="${imageUrl(p.image_path)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'"></a>
