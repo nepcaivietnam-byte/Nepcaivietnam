@@ -360,7 +360,7 @@ const Layout = {
     const tel = s.phone.replace(/\s+/g, '');
     const social = [
       ['Facebook', s.facebook, 'facebook'], ['Instagram', s.instagram, 'instagram'],
-      ['TikTok', s.tiktok, 'tiktok'], ['Zalo', s.zalo, 'zalo']
+      ['TikTok', s.tiktok, 'tiktok'], ['Zalo', s.zalo, 'zalo'], ['Etsy', s.etsy, 'etsy']
     ];
     el.outerHTML = `
       <section class="newsletter" id="lien-he" aria-labelledby="nlTitle">
