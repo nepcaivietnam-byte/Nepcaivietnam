@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MM5GKR99"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#800020">
+  <title>Quên mật khẩu | Nếp Cài</title>
+  <link rel="icon" href="/assets/images/brand/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/tex-gyre-pagella-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/login/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="auth">
+    <aside class="auth-visual is-poster">
+      <img src="/assets/images/auth-login.jpg" alt="Chào mừng Nương đến với Nếp Cài">
+    </aside>
+
+    <main class="auth-panel">
+      <a class="back-link" href="/login/">← Về đăng nhập</a>
+      <div class="auth-box">
+        <ol class="fp-steps" aria-label="Các bước">
+          <li class="is-active" data-step="1">Email</li>
+          <li data-step="2">Mã xác thực</li>
+          <li data-step="3">Mật khẩu mới</li>
+        </ol>
+
+        <!-- BƯỚC 1: NHẬP EMAIL -->
+        <section class="fp-step" id="step1">
+          <span class="eyebrow">Quên mật khẩu</span>
+          <h1>Lấy lại mật khẩu</h1>
+          <p class="fp-lead">Nhập Gmail Nương đã dùng để đăng ký. Nếp sẽ gửi một mã gồm 6 số về hộp thư.</p>
+          <form id="emailForm" novalidate>
+            <div class="field">
+              <label for="fpEmail">Gmail</label>
+              <input class="input" id="fpEmail" type="email" autocomplete="email" required placeholder="ban@gmail.com">
+            </div>
+            <button class="btn btn-block" type="submit" id="sendBtn">Gửi mã xác thực</button>
+            <p class="form-msg" id="emailMsg" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <!-- BƯỚC 2: NHẬP MÃ -->
+        <section class="fp-step" id="step2" hidden>
+          <span class="eyebrow">Kiểm tra hộp thư</span>
+          <h1>Nhập mã xác thực</h1>
+          <p class="fp-lead">Mã 6 số đã được gửi tới <strong id="sentTo" data-no-i18n></strong>.<br><span>Không thấy thư? Hãy xem thêm mục Thư rác / Quảng cáo.</span></p>
+          <form id="codeForm" novalidate>
+            <div class="field">
+              <label for="fpCode">Mã xác thực</label>
+              <input class="input fp-code" id="fpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required>
+            </div>
+            <div class="fp-timer" id="fpTimer">
+              <div class="fp-timer-row"><span>Mã hết hạn sau</span><strong id="fpCountdown">01:00</strong></div>
+              <div class="fp-bar"><i id="fpBar"></i></div>
+            </div>
+            <button class="btn btn-block" type="submit" id="verifyBtn">Xác nhận mã</button>
+            <p class="form-msg" id="codeMsg" aria-live="polite"></p>
+            <p class="fp-resend">Chưa nhận được mã? <button type="button" class="link-btn" id="resendBtn" disabled>Gửi lại mã</button></p>
+            <p class="fp-change"><button type="button" class="link-btn" id="changeEmailBtn">Đổi email khác</button></p>
+          </form>
+        </section>
+
+        <!-- BƯỚC 3: MẬT KHẨU MỚI -->
+        <section class="fp-step" id="step3" hidden>
+          <span class="eyebrow">Xác thực thành công</span>
+          <h1>Đặt mật khẩu mới</h1>
+          <form id="pwForm" novalidate>
+            <div class="field">
+              <label for="newPw">Mật khẩu mới</label>
+              <div class="pw-wrap">
+                <input class="input" id="newPw" type="password" autocomplete="new-password" required minlength="6" placeholder="Tối thiểu 6 ký tự">
+                <button type="button" class="pw-toggle" data-for="newPw">Hiện</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="newPw2">Nhập lại mật khẩu mới</label>
+              <div class="pw-wrap">
+                <input class="input" id="newPw2" type="password" autocomplete="new-password" required minlength="6">
+                <button type="button" class="pw-toggle" data-for="newPw2">Hiện</button>
+              </div>
+            </div>
+            <button class="btn btn-block" type="submit" id="savePwBtn">Lưu mật khẩu mới</button>
+            <p class="form-msg" id="pwMsg" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <p class="switch">Nhớ ra mật khẩu rồi? <a href="/login/">Đăng nhập</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/common.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

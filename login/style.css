@@ -87,6 +87,10 @@
 }
 .pw-toggle:active { opacity: .6; }
 
+.forgot { display: inline-block; margin-top: 10px; font-size: .86rem; color: var(--wine); border-bottom: 1px solid transparent; transition: border-color 200ms ease; }
+@media (hover: hover) and (pointer: fine) { .forgot:hover { border-bottom-color: currentColor; } }
+.field .forgot { align-self: flex-end; }
+
 .switch { margin-top: 30px; font-size: .9rem; color: var(--muted); text-align: center; }
 .switch a { color: var(--wine); border-bottom: 1px solid currentColor; }
 

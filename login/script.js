@@ -17,6 +17,12 @@ function goByRole(p) {
 // Đã đăng nhập rồi thì chuyển luôn
 Auth.load().then(p => { if (p) goByRole(p); });
 
+// "Quên mật khẩu?" mang theo email đã gõ
+document.getElementById('forgotLink').addEventListener('click', e => {
+  const v = document.getElementById('email').value.trim();
+  if (v) e.currentTarget.href = '/quen-mat-khau/?email=' + encodeURIComponent(v);
+});
+
 document.getElementById('pwToggle').addEventListener('click', e => {
   const pw = document.getElementById('password');
   const show = pw.type === 'password';

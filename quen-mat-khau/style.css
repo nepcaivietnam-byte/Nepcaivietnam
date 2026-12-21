@@ -1,0 +1,42 @@
+/* ================= QUÊN MẬT KHẨU ================= */
+.fp-steps { display: flex; gap: 6px; list-style: none; margin: 0 0 30px; padding: 0; counter-reset: fp; }
+.fp-steps li {
+  flex: 1; counter-increment: fp; font-size: .72rem; letter-spacing: .08em; color: var(--muted);
+  padding-top: 10px; border-top: 2px solid var(--line); transition: color 240ms ease, border-color 240ms ease;
+}
+.fp-steps li::before { content: counter(fp) ". "; }
+.fp-steps li.is-active { color: var(--wine); border-top-color: var(--wine); }
+.fp-steps li.is-done { color: var(--ink); border-top-color: var(--wine); opacity: .7; }
+
+.fp-step { animation: rise 420ms var(--ease-out) both; }
+.fp-step h1 { margin-bottom: 14px; }
+.fp-lead { color: var(--muted); margin: 0 0 26px; line-height: 1.6; }
+.fp-lead strong { color: var(--ink); font-weight: 500; word-break: break-all; }
+
+.fp-code {
+  font-size: 1.6rem; letter-spacing: .5em; text-align: center; padding-left: .5em;
+  font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.fp-code:disabled { opacity: .5; }
+
+.fp-timer { margin: 4px 0 6px; }
+.fp-timer-row { display: flex; justify-content: space-between; align-items: baseline; font-size: .86rem; color: var(--muted); }
+.fp-timer-row strong { font-size: 1.2rem; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fp-timer.urgent .fp-timer-row strong { color: var(--wine); }
+.fp-timer.expired .fp-timer-row strong { color: var(--muted); }
+.fp-bar { height: 3px; margin-top: 8px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.fp-bar i { display: block; height: 100%; background: var(--wine); transform-origin: left; transition: transform 1000ms linear; }
+
+.fp-resend, .fp-change { margin: 14px 0 0; font-size: .9rem; color: var(--muted); text-align: center; }
+.fp-change { margin-top: 6px; }
+.link-btn {
+  font: inherit; color: var(--wine); background: none; border: 0; padding: 2px 0; cursor: pointer;
+  border-bottom: 1px solid currentColor; touch-action: manipulation;
+}
+.link-btn:disabled { color: var(--muted); border-bottom-color: transparent; cursor: default; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-step { animation: none; }
+  .fp-bar i { transition: none; }
+}
