@@ -19,3 +19,7 @@
   .policy-nav a { margin: 0; border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; font-size: .95rem; }
   .policy-nav a.active { border-color: var(--wine); }
 }
+
+/* Tiêu đề "Chính sách & Hỗ trợ" luôn nằm trên một dòng */
+.page-hero .page-hero-text { max-width: 100%; width: fit-content; }
+.page-hero h1 { white-space: nowrap; font-size: clamp(1.9rem, 4.4vw, 4.4rem); }
