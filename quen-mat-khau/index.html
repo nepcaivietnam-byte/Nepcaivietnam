@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <script>window.__AUTH_HASH = location.hash; window.__AUTH_QS = location.search;</script>
   <div class="auth">
     <aside class="auth-visual is-poster">
       <img src="/assets/images/auth-login.jpg" alt="Chào mừng Nương đến với Nếp Cài">
@@ -28,7 +29,7 @@
       <div class="auth-box">
         <ol class="fp-steps" aria-label="Các bước">
           <li class="is-active" data-step="1">Email</li>
-          <li data-step="2">Mã xác thực</li>
+          <li data-step="2">Kiểm tra hộp thư</li>
           <li data-step="3">Mật khẩu mới</li>
         </ol>
 
@@ -36,36 +37,25 @@
         <section class="fp-step" id="step1">
           <span class="eyebrow">Quên mật khẩu</span>
           <h1>Lấy lại mật khẩu</h1>
-          <p class="fp-lead">Nhập Gmail Nương đã dùng để đăng ký. Nếp sẽ gửi một mã gồm 6 số về hộp thư.</p>
+          <p class="fp-lead">Nhập Gmail Nương đã dùng để đăng ký. Nếp sẽ gửi một đường link đặt lại mật khẩu về hộp thư.</p>
           <form id="emailForm" novalidate>
             <div class="field">
               <label for="fpEmail">Gmail</label>
               <input class="input" id="fpEmail" type="email" autocomplete="email" required placeholder="ban@gmail.com">
             </div>
-            <button class="btn btn-block" type="submit" id="sendBtn">Gửi mã xác thực</button>
+            <button class="btn btn-block" type="submit" id="sendBtn">Gửi link đặt lại mật khẩu</button>
             <p class="form-msg" id="emailMsg" aria-live="polite"></p>
           </form>
         </section>
 
-        <!-- BƯỚC 2: NHẬP MÃ -->
+        <!-- BƯỚC 2: KIỂM TRA HỘP THƯ -->
         <section class="fp-step" id="step2" hidden>
-          <span class="eyebrow">Kiểm tra hộp thư</span>
-          <h1>Nhập mã xác thực</h1>
-          <p class="fp-lead">Mã 6 số đã được gửi tới <strong id="sentTo" data-no-i18n></strong>.<br><span>Không thấy thư? Hãy xem thêm mục Thư rác / Quảng cáo.</span></p>
-          <form id="codeForm" novalidate>
-            <div class="field">
-              <label for="fpCode">Mã xác thực</label>
-              <input class="input fp-code" id="fpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required>
-            </div>
-            <div class="fp-timer" id="fpTimer">
-              <div class="fp-timer-row"><span>Mã hết hạn sau</span><strong id="fpCountdown">01:00</strong></div>
-              <div class="fp-bar"><i id="fpBar"></i></div>
-            </div>
-            <button class="btn btn-block" type="submit" id="verifyBtn">Xác nhận mã</button>
-            <p class="form-msg" id="codeMsg" aria-live="polite"></p>
-            <p class="fp-resend">Chưa nhận được mã? <button type="button" class="link-btn" id="resendBtn" disabled>Gửi lại mã</button></p>
-            <p class="fp-change"><button type="button" class="link-btn" id="changeEmailBtn">Đổi email khác</button></p>
-          </form>
+          <span class="eyebrow">Đã gửi email</span>
+          <h1>Kiểm tra hộp thư</h1>
+          <p class="fp-lead">Nếu <strong id="sentTo" data-no-i18n></strong> đã đăng ký, Nếp đã gửi một email có tiêu đề <em>"Reset your password"</em>.<br><span>Nương mở thư và bấm <strong>Reset password</strong> để đặt mật khẩu mới. Không thấy thư? Hãy xem thêm mục Thư rác / Quảng cáo.</span></p>
+          <p class="form-msg" id="codeMsg" aria-live="polite"></p>
+          <p class="fp-resend">Chưa nhận được thư? <button type="button" class="link-btn" id="resendBtn" disabled>Gửi lại link</button></p>
+          <p class="fp-change"><button type="button" class="link-btn" id="changeEmailBtn">Đổi email khác</button></p>
         </section>
 
         <!-- BƯỚC 3: MẬT KHẨU MỚI -->

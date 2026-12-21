@@ -26,8 +26,8 @@ bai-viet/  Chi tiết một bài viết (?id=...)
 chinh-sach/ Chính sách mua hàng, đổi trả, hướng dẫn sử dụng & bảo quản, liên hệ
 cart/      Giỏ hàng → chuyển sang trang thanh toán
 checkout/  Thanh toán: địa chỉ mặc định / khác, COD hoặc chuyển khoản QR (SePay), ghi chú, "Mua ngay"; /checkout/?pay=ID mở lại QR
-quen-mat-khau/  Quên mật khẩu: nhập email → mã 6 số (đếm ngược 1 phút, gửi lại mã, sai 5 lần phải xin mã mới) → đặt mật khẩu mới
-           Mẫu email: supabase/email-templates/reset-password.html (dán vào Supabase → Authentication → Emails → Reset Password)
+quen-mat-khau/  Quên mật khẩu: nhập email → Supabase gửi link (mẫu mặc định) → bấm link → đặt mật khẩu mới; gửi lại sau 60 giây
+           Mẫu email tiếng Việt chờ dùng khi gắn SMTP: supabase/email-templates/reset-password.html
 xac-thuc/  Trang báo "Xác thực thành công" khi khách bấm link trong email đăng ký (link hết hạn → gửi lại)
 login/     Đăng nhập (admin → admin/, khách → customer/)
 register/  Đăng ký khách hàng
