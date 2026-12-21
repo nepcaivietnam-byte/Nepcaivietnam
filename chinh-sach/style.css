@@ -6,11 +6,12 @@
 .policy-body section { padding-bottom: 36px; margin-bottom: 36px; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 24px); }
 .policy-body section:last-child { border-bottom: 0; }
 .policy-body h2 { margin-bottom: 14px; font-size: 2.1rem; font-weight: 500; }
-.contact-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.contact-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .contact-card { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 6px; background: #FFFAF4; transition: border-color 150ms ease, transform var(--dur-press) var(--ease-out); }
 .contact-card:active { transform: scale(.98); }
 .contact-card svg { width: 22px; height: 22px; color: var(--wine); flex: none; }
-.contact-card span { display: flex; flex-direction: column; line-height: 1.4; }
+.contact-card { min-width: 0; }
+.contact-card span { display: flex; flex-direction: column; line-height: 1.4; min-width: 0; overflow-wrap: break-word; }
 .contact-card small { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .policy-nav a:hover { color: var(--wine); } .contact-card:hover { border-color: var(--wine); } }
 @media (max-width: 860px) {

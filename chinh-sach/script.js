@@ -3,12 +3,14 @@
   await Layout.init('');
   document.querySelector('.page-hero .lotus').outerHTML = LOTUS_SVG;
   const s = CFG.SITE;
-  const card = (ic, label, text, href, svg) => `<a class="contact-card" href="${escapeHtml(href)}" ${/^https?:/.test(href) ? 'target="_blank" rel="noopener"' : ''}>${svg || icon(ic)}<span><small>${label}</small>${escapeHtml(text)}</span></a>`;
+  const card = (ic, label, text, href, svg) => `<a class="contact-card" href="${escapeHtml(href)}" ${/^https?:/.test(href) ? 'target="_blank" rel="noopener"' : ''}>${svg || icon(ic)}<span><small>${label}</small>${escapeHtml(text).replace('@', '@<wbr>')}</span></a>`;
   document.getElementById('contactCards').innerHTML = [
     card('phone', 'Hotline', s.phone, 'tel:' + s.phone.replace(/\s+/g, '')),
     card('mail', 'Email', s.email, 'mailto:' + s.email),
     card('', 'Zalo', s.phone, s.zalo, socialIcon('zalo')),
-    card('', 'Facebook', 'Nếp Cài', s.facebook, socialIcon('facebook'))
+    card('', 'Facebook', 'Nếp Cài', s.facebook, socialIcon('facebook')),
+    card('', 'TikTok', '@nepcaivietnam', s.tiktok, socialIcon('tiktok')),
+    card('', 'Etsy', 'nepcaivietnam', s.etsy, socialIcon('etsy'))
   ].join('');
 
   // Đánh dấu mục lục theo vị trí cuộn

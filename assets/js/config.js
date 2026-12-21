@@ -26,6 +26,7 @@ window.APP_CONFIG = {
     facebook: 'https://www.facebook.com/profile.php?id=61596270453256',
     instagram: 'https://www.instagram.com/nepcaivietnam/',
     tiktok: 'https://www.tiktok.com/@nepcaivietnam',
+    etsy: 'https://www.etsy.com/shop/nepcaivietnam',
     zalo: 'https://zalo.me/0913582134',
     address: 'Việt Nam'
   },

@@ -453,6 +453,7 @@ function socialIcon(name) {
     facebook: '<path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21"/>',
     instagram: '<rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16.8" cy="7.2" r="1"/>',
     tiktok: '<path d="M14.5 4h2.6c.2 1.8 1.4 3.1 3.2 3.3v2.6c-1.2 0-2.3-.4-3.2-1v5.9a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3V4Z"/>',
+    etsy: '<text x="12" y="15.6" text-anchor="middle" font-family="TeX Gyre Pagella, Palatino, serif" font-size="8" font-weight="700">Etsy</text>',
     zalo: '<text x="12" y="15.2" text-anchor="middle" font-family="TeX Gyre Pagella, Palatino, serif" font-size="7.4" font-weight="700">Zalo</text>'
   };
   return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${P[name] || ''}</svg>`;
